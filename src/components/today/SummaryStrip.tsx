@@ -1,0 +1,151 @@
+import React from 'react';
+import { useNavigate } from 'react-router-dom';
+import { AlertCircle, CalendarDays, Wallet, ArrowRight, CalendarClock } from 'lucide-react';
+import { useStore } from '../../store/useStore';
+import { formatINR, getOutstanding } from '../../lib/business-logic';
+import { getUiLabels } from '../../lib/i18n';
+import { startOfDay, parseISO, differenceInCalendarDays, isSameDay } from 'date-fns';
+
+export const SummaryStrip: React.FC = () => {
+  const invoices = useStore((s) => s.invoices);
+  const promises = useStore((s) => s.promises);
+  const uiLanguage = useStore((s) => s.settings.uiLanguage);
+  const t = getUiLabels(uiLanguage);
+  const setInvoiceFilter = useStore((s) => s.setInvoiceFilter);
+  const navigate = useNavigate();
+
+  const today = startOfDay(new Date());
+
+  let totalOutstanding = 0;
+  let overdueAmount = 0;
+  let dueNext7DaysAmount = 0;
+
+  for (const inv of invoices) {
+    const outstanding = getOutstanding(inv);
+    if (outstanding <= 0) continue;
+
+    totalOutstanding += outstanding;
+    const due = startOfDay(parseISO(inv.dueDate));
+    const diff = differenceInCalendarDays(due, today);
+
+    if (diff < 0) {
+      overdueAmount += outstanding;
+    } else if (diff <= 7) {
+      dueNext7DaysAmount += outstanding;
+    }
+  }
+
+  // Promises due today
+  const promisesDueToday = promises.filter((p) => {
+    if (p.outcome !== 'pending') return false;
+    const pDate = startOfDay(parseISO(p.promisedDate));
+    return isSameDay(pDate, today);
+  });
+  const promisesTodayCount = promisesDueToday.length;
+  const promisesTodayAmount = promisesDueToday.reduce((sum, p) => sum + p.amount, 0);
+
+  const handleCardClick = (filter: 'unpaid' | 'overdue' | 'due_this_week' | 'missed') => {
+    setInvoiceFilter(filter);
+    navigate('/invoices');
+  };
+
+  return (
+    <section aria-label="Receivables summary" className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mb-6">
+      {/* 1. Total to Collect */}
+      <button
+        type="button"
+        onClick={() => handleCardClick('unpaid')}
+        className="text-left bg-surface border border-border rounded-card p-4 hover:border-primary/60 hover:-translate-y-0.5 hover:shadow-card-hover transition-all shadow-card group tap-target focus-ring flex flex-col justify-between"
+      >
+        <div>
+          <div className="flex items-center justify-between text-xs text-text-secondary mb-1.5">
+            <span className="font-semibold text-text-primary">{t.totalToCollect}</span>
+            <div className="w-8 h-8 rounded-btn bg-primary-soft flex items-center justify-center">
+              <Wallet className="w-4 h-4 text-primary" />
+            </div>
+          </div>
+          <div className="text-2xl font-bold text-text-primary tabular-nums mt-0.5">
+            {formatINR(totalOutstanding)}
+          </div>
+          <p className="text-xs text-text-secondary mt-1">{t.totalToCollectSub}</p>
+        </div>
+        <div className="mt-3 pt-2 border-t border-border/50 flex items-center justify-between text-[11px] text-primary font-medium group-hover:underline">
+          <span>View all unpaid bills</span>
+          <ArrowRight className="w-3 h-3 group-hover:translate-x-0.5 transition-transform" />
+        </div>
+      </button>
+
+      {/* 2. Urgent / Overdue */}
+      <button
+        type="button"
+        onClick={() => handleCardClick('overdue')}
+        className="text-left bg-surface border border-border rounded-card p-4 hover:border-danger/60 hover:-translate-y-0.5 hover:shadow-card-hover transition-all shadow-card group tap-target focus-ring flex flex-col justify-between"
+      >
+        <div>
+          <div className="flex items-center justify-between text-xs text-danger-text mb-1.5">
+            <span className="font-semibold">{t.urgentOverdue}</span>
+            <div className="w-8 h-8 rounded-btn bg-danger-soft flex items-center justify-center">
+              <AlertCircle className="w-4 h-4 text-danger-text" />
+            </div>
+          </div>
+          <div className="text-2xl font-bold text-danger-text tabular-nums mt-0.5">
+            {formatINR(overdueAmount)}
+          </div>
+          <p className="text-xs text-text-secondary mt-1">{t.urgentOverdueSub}</p>
+        </div>
+        <div className="mt-3 pt-2 border-t border-border/50 flex items-center justify-between text-[11px] text-danger-text font-medium group-hover:underline">
+          <span>View overdue bills</span>
+          <ArrowRight className="w-3 h-3 group-hover:translate-x-0.5 transition-transform" />
+        </div>
+      </button>
+
+      {/* 3. Due in Next 7 Days */}
+      <button
+        type="button"
+        onClick={() => handleCardClick('due_this_week')}
+        className="text-left bg-surface border border-border rounded-card p-4 hover:border-info/60 hover:-translate-y-0.5 hover:shadow-card-hover transition-all shadow-card group tap-target focus-ring flex flex-col justify-between"
+      >
+        <div>
+          <div className="flex items-center justify-between text-xs text-text-secondary mb-1.5">
+            <span className="font-semibold text-text-primary">{t.dueThisWeek}</span>
+            <div className="w-8 h-8 rounded-btn bg-info-soft flex items-center justify-center">
+              <CalendarDays className="w-4 h-4 text-info-text" />
+            </div>
+          </div>
+          <div className="text-2xl font-bold text-text-primary tabular-nums mt-0.5">
+            {formatINR(dueNext7DaysAmount)}
+          </div>
+          <p className="text-xs text-text-secondary mt-1">{t.dueThisWeekSub}</p>
+        </div>
+        <div className="mt-3 pt-2 border-t border-border/50 flex items-center justify-between text-[11px] text-info-text font-medium group-hover:underline">
+          <span>View upcoming bills</span>
+          <ArrowRight className="w-3 h-3 group-hover:translate-x-0.5 transition-transform" />
+        </div>
+      </button>
+
+      {/* 4. Promises for Today */}
+      <button
+        type="button"
+        onClick={() => handleCardClick('missed')}
+        className="text-left bg-surface border border-border rounded-card p-4 hover:border-attention/60 hover:-translate-y-0.5 hover:shadow-card-hover transition-all shadow-card group tap-target focus-ring flex flex-col justify-between"
+      >
+        <div>
+          <div className="flex items-center justify-between text-xs text-text-secondary mb-1.5">
+            <span className="font-semibold text-text-primary">{t.promisesToday}</span>
+            <div className="w-8 h-8 rounded-btn bg-attention-soft flex items-center justify-center">
+              <CalendarClock className="w-4 h-4 text-attention-text" />
+            </div>
+          </div>
+          <div className="text-2xl font-bold text-text-primary tabular-nums mt-0.5">
+            {promisesTodayCount} <span className="text-sm font-normal text-text-secondary">({formatINR(promisesTodayAmount)})</span>
+          </div>
+          <p className="text-xs text-text-secondary mt-1">{t.promisesTodaySub}</p>
+        </div>
+        <div className="mt-3 pt-2 border-t border-border/50 flex items-center justify-between text-[11px] text-attention-text font-medium group-hover:underline">
+          <span>Track promises</span>
+          <ArrowRight className="w-3 h-3 group-hover:translate-x-0.5 transition-transform" />
+        </div>
+      </button>
+    </section>
+  );
+};
