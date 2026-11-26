@@ -12,6 +12,7 @@ const STORAGE_KEYS = {
   DEMO_NOTICE_DISMISSED: 'collectiq_demo_notice_dismissed_v1',
   DONE_TODAY: 'collectiq_done_today_v1',
   TEST_PHONE_MIGRATED: 'collectiq_test_phone_migrated_v1',
+  CLEAN_SLATE_MIGRATED: 'collectiq_clean_slate_v1',
 };
 
 // Memory fallback in case localStorage is disabled or throws QuotaExceededError
@@ -109,17 +110,25 @@ export function loadInitialData(): AppStateData {
     const rawDemoNotice = safeGetItem(STORAGE_KEYS.DEMO_NOTICE_DISMISSED);
     const rawDoneToday = safeGetItem(STORAGE_KEYS.DONE_TODAY);
 
-    // If no customers or invoices stored, initialize fresh with seed data
-    if (!rawCustomers || !rawInvoices) {
-      const seed = generateSeedData();
-      saveDataToStorage(seed.customers, seed.invoices, seed.promises, seed.activities, seed.settings);
+    // Start clean with empty data on fresh install or one-time clean-slate wipe
+    if (!rawCustomers || !rawInvoices || safeGetItem(STORAGE_KEYS.CLEAN_SLATE_MIGRATED) !== 'true') {
+      const cleanSettings: Settings = {
+        businessName: 'My Distribution Firm',
+        tone: 'firm',
+        language: 'hinglish',
+        theme: 'system',
+        paymentTermsDays: 30,
+      };
+      saveDataToStorage([], [], [], [], cleanSettings);
+      safeSetItem(STORAGE_KEYS.DONE_TODAY, JSON.stringify([]));
+      safeSetItem(STORAGE_KEYS.CLEAN_SLATE_MIGRATED, 'true');
       return {
-        customers: seed.customers,
-        invoices: seed.invoices,
-        promises: seed.promises,
-        activities: seed.activities,
-        settings: seed.settings,
-        demoNoticeDismissed: false,
+        customers: [],
+        invoices: [],
+        promises: [],
+        activities: [],
+        settings: cleanSettings,
+        demoNoticeDismissed: true,
         doneTodayIds: [],
       };
     }

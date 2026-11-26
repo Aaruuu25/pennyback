@@ -6,8 +6,10 @@ export const DemoNotice: React.FC = () => {
   const demoNoticeDismissed = useStore((s) => s.demoNoticeDismissed);
   const dismissDemoNotice = useStore((s) => s.dismissDemoNotice);
   const settings = useStore((s) => s.settings);
+  const customers = useStore((s) => s.customers);
 
-  if (demoNoticeDismissed) return null;
+  const hasDemoData = customers.some((c) => c.id.startsWith('cust-'));
+  if (demoNoticeDismissed || !hasDemoData) return null;
 
   return (
     <aside
