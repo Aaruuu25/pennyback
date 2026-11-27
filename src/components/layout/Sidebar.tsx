@@ -51,13 +51,13 @@ export const Sidebar: React.FC<Props> = ({ onOpenNewInvoice, onOpenShortcuts }) 
     >
       {/* Brand Header */}
       <div className="p-5 border-b border-border/70">
-        <Link to="/" className="flex items-center gap-3 group" title="Back to CollectIQ Home">
+        <Link to="/" className="flex items-center gap-3 group" title="Back to PennyBack Home">
           <div className="w-10 h-10 rounded-card bg-gradient-to-br from-primary to-info text-text-on-primary flex items-center justify-center font-bold text-lg shadow-xs group-hover:scale-105 transition-transform">
-            CQ
+            PB
           </div>
           <div>
             <h1 className="text-lg font-bold text-text-primary tracking-tight leading-tight group-hover:text-primary transition-colors">
-              CollectIQ
+              PennyBack
             </h1>
             <p className="text-[11px] font-medium text-text-secondary">Receivables Follow-Up</p>
           </div>

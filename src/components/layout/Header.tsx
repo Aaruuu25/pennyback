@@ -36,9 +36,9 @@ export const Header: React.FC<Props> = ({ onOpenNewInvoice }) => {
       {/* Mobile brand mark */}
       <div className="flex items-center gap-2 md:hidden">
         <div className="w-8 h-8 rounded-card bg-primary text-text-on-primary flex items-center justify-center font-bold text-sm shadow-xs">
-          CQ
+          PB
         </div>
-        <span className="font-bold text-base text-text-primary">CollectIQ</span>
+        <span className="font-bold text-base text-text-primary">PennyBack</span>
       </div>
 
       {/* Global Search Input with periwinkle focus ring */}

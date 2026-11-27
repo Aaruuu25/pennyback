@@ -52,7 +52,7 @@ export const ReportsView: React.FC = () => {
   // CSV Export for Reports
   const exportReportsCsv = () => {
     const lines = [
-      'CollectIQ Receivables & Ageing Report',
+      'PennyBack Receivables & Ageing Report',
       `Generated on: ${today.toLocaleDateString()}`,
       '',
       'AGEING BUCKETS',
@@ -78,7 +78,7 @@ export const ReportsView: React.FC = () => {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `collectiq_reports_${today.toISOString().split('T')[0]}.csv`;
+    a.download = `pennyback_reports_${today.toISOString().split('T')[0]}.csv`;
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);

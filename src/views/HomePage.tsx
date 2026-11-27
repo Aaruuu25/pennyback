@@ -337,9 +337,9 @@ export const HomePage: React.FC = () => {
       <header className="relative z-10 flex items-center justify-between px-5 sm:px-8 py-5">
         <div className="flex items-center gap-2.5">
           <div className="w-9 h-9 rounded-card bg-gradient-to-br from-primary to-info text-text-on-primary flex items-center justify-center font-bold text-base shadow-xs">
-            CQ
+            PB
           </div>
-          <span className="font-bold text-lg tracking-tight text-text-primary">CollectIQ</span>
+          <span className="font-bold text-lg tracking-tight text-text-primary">PennyBack</span>
         </div>
 
         <div className="flex items-center">
@@ -382,7 +382,7 @@ export const HomePage: React.FC = () => {
           </div>
 
           <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-text-primary">
-            CollectIQ
+            PennyBack
           </h1>
 
           <p className="text-sm sm:text-base text-text-secondary mt-2 leading-relaxed">
@@ -410,7 +410,7 @@ export const HomePage: React.FC = () => {
               to="/today"
               className="group w-full inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-btn bg-primary hover:bg-primary-hover text-text-on-primary font-semibold text-base shadow-card hover:shadow-card-hover active:scale-[0.98] transition-all focus-ring"
             >
-              <span>Enter CollectIQ</span>
+              <span>Enter PennyBack</span>
               <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
             </Link>
           </div>

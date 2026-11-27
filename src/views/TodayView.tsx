@@ -233,7 +233,7 @@ export const TodayView: React.FC = () => {
             <div className="text-xs sm:text-sm">
               <p className="font-bold text-text-primary flex items-center gap-1.5">
                 <HelpCircle className="w-4 h-4 text-primary sm:hidden flex-shrink-0" />
-                <span>How CollectIQ works in 2 minutes:</span>
+                <span>How PennyBack works in 2 minutes:</span>
               </p>
               <p className="text-text-secondary mt-0.5 leading-relaxed">
                 We put the most urgent customers at the top of the list so you never have to think twice.

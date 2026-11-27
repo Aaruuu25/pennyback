@@ -65,7 +65,7 @@ export const SettingsView: React.FC = () => {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `collectiq_backup_${new Date().toISOString().split('T')[0]}.json`;
+    a.download = `pennyback_backup_${new Date().toISOString().split('T')[0]}.json`;
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
@@ -82,7 +82,7 @@ export const SettingsView: React.FC = () => {
       try {
         const parsed = JSON.parse(String(event.target?.result || ''));
         if (!parsed || !Array.isArray(parsed.customers) || !Array.isArray(parsed.invoices)) {
-          showToast('Invalid backup file. Please choose a valid CollectIQ JSON backup.');
+          showToast('Invalid backup file. Please choose a valid PennyBack JSON backup.');
           return;
         }
         restoreBackupData({
@@ -262,7 +262,7 @@ export const SettingsView: React.FC = () => {
       <section aria-label="Data Management" className="bg-surface border border-border rounded-card p-6 shadow-2xs space-y-4 mt-8">
         <h2 className="text-base font-bold text-text-primary">Data Management & Backup</h2>
         <p className="text-xs text-text-secondary">
-          CollectIQ stores all records locally in your browser storage. You can backup your data or reset demo records at any time.
+          PennyBack stores all records locally in your browser storage. You can backup your data or reset demo records at any time.
         </p>
 
         <div className="flex flex-wrap items-stretch sm:items-center gap-3 pt-2">

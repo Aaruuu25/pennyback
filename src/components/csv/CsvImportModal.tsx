@@ -196,7 +196,7 @@ export const CsvImportModal: React.FC<Props> = ({ isOpen, onClose }) => {
         {step === 'mapping' && (
           <div className="space-y-4">
             <p className="text-xs text-text-secondary">
-              Match the columns in your CSV with CollectIQ's invoice fields. Unknown or extra columns are safely ignored.
+              Match the columns in your CSV with PennyBack's invoice fields. Unknown or extra columns are safely ignored.
             </p>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 p-3 bg-surface-subtle border border-border rounded-btn">

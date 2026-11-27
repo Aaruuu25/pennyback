@@ -30,7 +30,7 @@ export function downloadSampleCsvFile(): void {
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  a.download = 'collectiq_sample_invoices.csv';
+  a.download = 'pennyback_sample_invoices.csv';
   document.body.appendChild(a);
   a.click();
   document.body.removeChild(a);
@@ -176,7 +176,7 @@ export function exportInvoicesToCsv(invoices: Invoice[], customers: Customer[]):
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  a.download = `collectiq_invoices_export_${new Date().toISOString().split('T')[0]}.csv`;
+  a.download = `pennyback_invoices_export_${new Date().toISOString().split('T')[0]}.csv`;
   document.body.appendChild(a);
   a.click();
   document.body.removeChild(a);

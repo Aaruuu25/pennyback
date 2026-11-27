@@ -1,6 +1,6 @@
 {
-  "name": "CollectIQ — Receivables Follow-Up",
-  "short_name": "CollectIQ",
+  "name": "PennyBack — Receivables & Payment Follow-Up",
+  "short_name": "PennyBack",
   "description": "Know who owes you money, who broke a promise, and who to call today — in 2 minutes.",
   "start_url": "/today",
   "display": "standalone",

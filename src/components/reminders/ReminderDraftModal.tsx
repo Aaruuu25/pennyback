@@ -425,7 +425,7 @@ export const ReminderDraftModal: React.FC<Props> = ({
           </div>
 
           <p className="text-[11px] text-text-secondary mt-1.5">
-            Human-in-the-loop: Review and personalize before sending. CollectIQ never sends messages automatically.
+            Human-in-the-loop: Review and personalize before sending. PennyBack never sends messages automatically.
           </p>
         </div>
 

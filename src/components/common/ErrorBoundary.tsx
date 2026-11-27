@@ -33,7 +33,7 @@ export class ErrorBoundary extends React.Component<{ children: React.ReactNode }
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `collectiq_emergency_backup_${new Date().toISOString().split('T')[0]}.json`;
+      a.download = `pennyback_emergency_backup_${new Date().toISOString().split('T')[0]}.json`;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
@@ -71,7 +71,7 @@ export class ErrorBoundary extends React.Component<{ children: React.ReactNode }
                 className="flex-1 inline-flex items-center justify-center gap-1.5 px-4 py-2.5 bg-primary hover:bg-primary-hover text-text-on-primary text-xs font-semibold rounded-btn transition-colors"
               >
                 <RefreshCw className="w-4 h-4" />
-                <span>Reload CollectIQ</span>
+                <span>Reload PennyBack</span>
               </button>
             </div>
           </div>
