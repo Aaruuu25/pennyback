@@ -1,7 +1,7 @@
-# CollectIQ (कलेक्ट-आईक्यू)
-> Receivables follow-up tool designed for small Indian B2B distributors in electrical, hardware, building material, and packaging trades.
+# PennyBack
+> Receivables & payment follow-up tool designed for B2B businesses and distributors.
 
-CollectIQ tells a distributor, at a glance, **who owes them money, who promised to pay and didn't, and exactly who to follow up with today**, without digging through spreadsheets, Tally ledgers, and fragmented WhatsApp chats.
+PennyBack tells you, at a glance, **who owes you money, who promised to pay and didn't, and exactly who to follow up with today**, without digging through spreadsheets, Tally ledgers, and fragmented WhatsApp chats.
 
 ---
 
