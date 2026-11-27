@@ -86,6 +86,13 @@ interface AppStore {
   resetDemoData: () => void;
   loadSampleData: () => void;
   deleteAllData: () => void;
+  restoreBackupData: (data: {
+    customers: Customer[];
+    invoices: Invoice[];
+    promises?: PromiseRecord[];
+    activities?: Activity[];
+    settings?: Partial<Settings>;
+  }) => void;
   importInvoicesCsv: (newInvoices: Omit<Invoice, 'id'>[], newCustomers: Omit<Customer, 'id' | 'createdAt'>[]) => {
     importedCount: number;
   };
@@ -391,6 +398,31 @@ export const useStore = create<AppStore>((set, get) => ({
       doneTodayIds: [],
     });
     get().showToast('All data deleted successfully');
+  },
+
+  restoreBackupData: (data) => {
+    const nextCustomers = Array.isArray(data.customers) ? data.customers : [];
+    const nextInvoices = Array.isArray(data.invoices) ? data.invoices : [];
+    const nextPromises = Array.isArray(data.promises) ? data.promises : [];
+    const nextActivities = Array.isArray(data.activities) ? data.activities : [];
+    const nextSettings: Settings = {
+      ...get().settings,
+      ...(data.settings || {}),
+    };
+
+    saveDataToStorage(nextCustomers, nextInvoices, nextPromises, nextActivities, nextSettings);
+    saveDoneToday([]);
+    applyThemeToDocument(nextSettings.theme || 'system');
+
+    set({
+      customers: nextCustomers,
+      invoices: nextInvoices,
+      promises: nextPromises,
+      activities: nextActivities,
+      settings: nextSettings,
+      doneTodayIds: [],
+    });
+    get().showToast(`Backup restored: ${nextCustomers.length} customers, ${nextInvoices.length} invoices`);
   },
 
   importInvoicesCsv: (newInvoicesData, newCustomersData) => {

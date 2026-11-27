@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import { useStore } from '../store/useStore';
 import { ReminderTone, ReminderLanguage, ThemePreference } from '../types';
 import {
@@ -6,6 +6,7 @@ import {
   Moon,
   Laptop,
   Download,
+  Upload,
   Trash2,
   RefreshCw,
   Save,
@@ -18,6 +19,8 @@ export const SettingsView: React.FC = () => {
   const setStoreTheme = useStore((s) => s.setTheme);
   const resetDemoData = useStore((s) => s.resetDemoData);
   const deleteAllData = useStore((s) => s.deleteAllData);
+  const restoreBackupData = useStore((s) => s.restoreBackupData);
+  const backupInputRef = useRef<HTMLInputElement>(null);
   const customers = useStore((s) => s.customers);
   const invoices = useStore((s) => s.invoices);
   const promises = useStore((s) => s.promises);
@@ -68,6 +71,38 @@ export const SettingsView: React.FC = () => {
     document.body.removeChild(a);
     URL.revokeObjectURL(url);
     showToast('All data exported to JSON backup');
+  };
+
+  const handleImportJson = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = (event) => {
+      try {
+        const parsed = JSON.parse(String(event.target?.result || ''));
+        if (!parsed || !Array.isArray(parsed.customers) || !Array.isArray(parsed.invoices)) {
+          showToast('Invalid backup file. Please choose a valid CollectIQ JSON backup.');
+          return;
+        }
+        restoreBackupData({
+          customers: parsed.customers,
+          invoices: parsed.invoices,
+          promises: parsed.promises,
+          activities: parsed.activities,
+          settings: parsed.settings,
+        });
+        if (parsed.settings?.businessName) setBusinessName(parsed.settings.businessName);
+        if (parsed.settings?.paymentDetails !== undefined) {
+          setPaymentDetails(parsed.settings.paymentDetails || '');
+        }
+      } catch {
+        showToast('Could not read backup file. Make sure it is valid JSON.');
+      } finally {
+        e.target.value = '';
+      }
+    };
+    reader.readAsText(file);
   };
 
   return (
@@ -230,16 +265,33 @@ export const SettingsView: React.FC = () => {
           CollectIQ stores all records locally in your browser storage. You can backup your data or reset demo records at any time.
         </p>
 
-        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-2">
+        <div className="flex flex-wrap items-stretch sm:items-center gap-3 pt-2">
           {/* Export JSON */}
           <button
             type="button"
             onClick={handleExportJson}
-            className="inline-flex items-center justify-center gap-1.5 px-4 py-2 bg-surface hover:bg-surface-subtle text-text-primary border border-border text-xs font-semibold rounded-btn transition-colors tap-target focus-ring"
+            className="inline-flex items-center justify-center gap-1.5 px-4 py-2 bg-primary text-text-on-primary hover:bg-primary-hover text-xs font-semibold rounded-btn shadow-2xs transition-colors tap-target focus-ring"
           >
             <Download className="w-4 h-4" />
-            <span>Export all my data (JSON)</span>
+            <span>Export backup (JSON)</span>
           </button>
+
+          {/* Restore JSON */}
+          <button
+            type="button"
+            onClick={() => backupInputRef.current?.click()}
+            className="inline-flex items-center justify-center gap-1.5 px-4 py-2 bg-surface hover:bg-surface-subtle text-text-primary border border-border text-xs font-semibold rounded-btn transition-colors tap-target focus-ring"
+          >
+            <Upload className="w-4 h-4 text-primary" />
+            <span>Restore backup (JSON)</span>
+          </button>
+          <input
+            ref={backupInputRef}
+            type="file"
+            accept=".json,application/json"
+            onChange={handleImportJson}
+            className="hidden"
+          />
 
           {/* Reset Demo Data */}
           <button
