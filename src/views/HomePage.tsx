@@ -33,6 +33,16 @@ export const HomePage: React.FC = () => {
   const [crestMode, setCrestMode] = useState<'docked' | 'falling' | 'dragging'>('docked');
   const [isNearSocket, setIsNearSocket] = useState(false);
   const [justSnapped, setJustSnapped] = useState(false);
+  const [showPreloader, setShowPreloader] = useState(() => {
+    if (typeof window === 'undefined') return false;
+    return !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  });
+
+  useEffect(() => {
+    if (!showPreloader) return;
+    const timer = window.setTimeout(() => setShowPreloader(false), 1650);
+    return () => window.clearTimeout(timer);
+  }, [showPreloader]);
 
   // 60fps physics state for the Rupee-Sparkle Crest
   const physicsRef = useRef({
@@ -506,6 +516,64 @@ export const HomePage: React.FC = () => {
 
   return (
     <div className="relative min-h-screen w-full overflow-hidden bg-background text-text-primary flex flex-col justify-between select-none">
+      {/* 1.5s Line-Draw PB Preloader */}
+      {showPreloader && (
+        <div
+          aria-hidden="true"
+          className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-background pointer-events-none pb-preloader-overlay"
+        >
+          <div className="relative flex items-center justify-center w-28 h-28">
+            <div
+              className="absolute inset-0 rounded-full blur-2xl opacity-40 pb-preloader-glow"
+              style={{ background: 'radial-gradient(circle, #2563EB 0%, #2DD4BF 55%, transparent 75%)' }}
+            />
+            <svg
+              viewBox="0 0 100 100"
+              className="relative w-24 h-24 overflow-visible"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <defs>
+                <linearGradient id="pb-preloader-grad" x1="10" y1="10" x2="90" y2="90" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stopColor="#2563EB" />
+                  <stop offset="55%" stopColor="#2DD4BF" />
+                  <stop offset="100%" stopColor="#F59E0B" />
+                </linearGradient>
+              </defs>
+              {/* Outer circular crest */}
+              <circle
+                cx="50"
+                cy="50"
+                r="45"
+                stroke="url(#pb-preloader-grad)"
+                strokeWidth="2.5"
+                strokeLinecap="round"
+                transform="rotate(-90 50 50)"
+                className="pb-stroke-ring"
+              />
+              {/* Monogram P */}
+              <path
+                d="M31 66V34H42.5C47.5 34 50.5 36.8 50.5 41.5C50.5 46.2 47.5 49 42.5 49H31"
+                stroke="currentColor"
+                strokeWidth="3.2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                className="pb-stroke-letter text-text-primary"
+              />
+              {/* Monogram B */}
+              <path
+                d="M56.5 66V34H67C71.5 34 74 36.5 74 40.5C74 44.2 71.5 46.5 67.5 47.2C72.2 47.8 75 50.8 75 55.5C75 61 71.5 66 66.5 66H56.5ZM56.5 47.2H67"
+                stroke="currentColor"
+                strokeWidth="3.2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                className="pb-stroke-letter text-text-primary"
+              />
+            </svg>
+          </div>
+        </div>
+      )}
+
       {/* Subtle Ambient SVG Dot Grid & Drifting Aurora Mesh */}
       <div aria-hidden="true" className="fixed inset-0 pointer-events-none z-0 overflow-hidden">
         <svg className="absolute inset-0 w-full h-full opacity-[0.28] dark:opacity-[0.16]" xmlns="http://www.w3.org/2000/svg">
