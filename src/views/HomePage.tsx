@@ -152,14 +152,9 @@ export const HomePage: React.FC = () => {
     p.lastPointerY = e.clientY;
     p.pointerMoved = false;
 
-    if (p.mode === 'docked') {
-      // Touching it knocks it loose with gravity!
-      p.dragOffsetX = 0;
-      p.dragOffsetY = 0;
-    } else {
-      p.dragOffsetX = e.clientX - p.x;
-      p.dragOffsetY = e.clientY - p.y;
-    }
+    p.dragOffsetX = e.clientX - p.x;
+    p.dragOffsetY = e.clientY - p.y;
+    setTilt({ rx: 0, ry: 0 });
 
     p.mode = 'dragging';
     p.vx = 0;
