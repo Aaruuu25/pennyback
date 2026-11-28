@@ -4,6 +4,8 @@ import { ArrowRight, Sun, Moon, Sparkles, Zap, MessageSquare, ShieldCheck } from
 import { useStore, applyThemeToDocument } from '../store/useStore';
 
 const BRAND_COLORS = ['#2563EB', '#2DD4BF', '#F59E0B', '#FB7185', '#60A5FA'];
+const SNAP_RADIUS = 44;
+const NEAR_RADIUS = 72;
 
 interface Orb {
   x: number;
@@ -20,48 +22,35 @@ interface Orb {
 export const HomePage: React.FC = () => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const cardRef = useRef<HTMLDivElement>(null);
-  const dragOriginRef = useRef<{ x: number; y: number } | null>(null);
+  const socketRef = useRef<HTMLDivElement>(null);
+  const crestRef = useRef<HTMLDivElement>(null);
+  const spawnBurstRef = useRef<((x: number, y: number, count?: number) => void) | null>(null);
+
   const settings = useStore((s) => s.settings);
   const setTheme = useStore((s) => s.setTheme);
 
   const [tilt, setTilt] = useState({ rx: 0, ry: 0 });
-  const [crestOffset, setCrestOffset] = useState({ x: 0, y: 0 });
-  const [isDraggingCrest, setIsDraggingCrest] = useState(false);
+  const [crestMode, setCrestMode] = useState<'docked' | 'falling' | 'dragging'>('docked');
+  const [isNearSocket, setIsNearSocket] = useState(false);
+  const [justSnapped, setJustSnapped] = useState(false);
 
-  const handleCardPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (isDraggingCrest || !cardRef.current) return;
-    const rect = cardRef.current.getBoundingClientRect();
-    const px = (e.clientX - rect.left) / rect.width - 0.5;
-    const py = (e.clientY - rect.top) / rect.height - 0.5;
-    setTilt({ rx: -py * 7, ry: px * 7 });
-  };
-
-  const handleCardPointerLeave = () => {
-    setTilt({ rx: 0, ry: 0 });
-  };
-
-  const handleCrestPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
-    e.stopPropagation();
-    (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
-    dragOriginRef.current = { x: e.clientX - crestOffset.x, y: e.clientY - crestOffset.y };
-    setIsDraggingCrest(true);
-  };
-
-  const handleCrestPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (!isDraggingCrest || !dragOriginRef.current) return;
-    e.stopPropagation();
-    const nx = Math.max(-140, Math.min(140, e.clientX - dragOriginRef.current.x));
-    const ny = Math.max(-120, Math.min(120, e.clientY - dragOriginRef.current.y));
-    setCrestOffset({ x: nx, y: ny });
-  };
-
-  const handleCrestPointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (!isDraggingCrest) return;
-    e.stopPropagation();
-    setIsDraggingCrest(false);
-    dragOriginRef.current = null;
-    setCrestOffset({ x: 0, y: 0 });
-  };
+  // 60fps physics state for the Rupee-Sparkle Crest
+  const physicsRef = useRef({
+    x: 0,
+    y: 0,
+    vx: 0,
+    vy: 0,
+    angle: 0,
+    angVel: 0,
+    mode: 'docked' as 'docked' | 'falling' | 'dragging',
+    dragOffsetX: 0,
+    dragOffsetY: 0,
+    lastPointerX: 0,
+    lastPointerY: 0,
+    pointerMoved: false,
+    startPointerX: 0,
+    startPointerY: 0,
+  });
 
   useEffect(() => {
     applyThemeToDocument(settings.theme || 'system');
@@ -72,6 +61,187 @@ export const HomePage: React.FC = () => {
     setTheme(isDark ? 'light' : 'dark');
   };
 
+  const handleCardPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (physicsRef.current.mode === 'dragging' || !cardRef.current) return;
+    const rect = cardRef.current.getBoundingClientRect();
+    const px = (e.clientX - rect.left) / rect.width - 0.5;
+    const py = (e.clientY - rect.top) / rect.height - 0.5;
+    setTilt({ rx: -py * 6, ry: px * 6 });
+  };
+
+  const handleCardPointerLeave = () => {
+    setTilt({ rx: 0, ry: 0 });
+  };
+
+  // Crest physics loop (gravity, floor & wall bounces)
+  useEffect(() => {
+    let rafId = 0;
+
+    const step = () => {
+      const p = physicsRef.current;
+      const el = crestRef.current;
+      const socket = socketRef.current;
+
+      if (el && socket && p.mode === 'falling') {
+        const sRect = socket.getBoundingClientRect();
+        const centerX = sRect.left + sRect.width / 2;
+        const centerY = sRect.top + sRect.height / 2;
+
+        const minX = -centerX + 38;
+        const maxX = window.innerWidth - centerX - 38;
+        const minY = -centerY + 38;
+        const maxY = window.innerHeight - centerY - 40;
+
+        // Gravity & air drag
+        p.vy += 0.58;
+        p.vx *= 0.992;
+        p.angVel *= 0.985;
+
+        p.x += p.vx;
+        p.y += p.vy;
+        p.angle += p.angVel;
+
+        // Floor bounce
+        if (p.y >= maxY) {
+          p.y = maxY;
+          if (Math.abs(p.vy) > 1.8) {
+            p.vy = -p.vy * 0.58;
+            p.vx *= 0.88;
+            p.angVel = p.vx * 2.2;
+          } else {
+            p.vy = 0;
+            p.vx *= 0.92;
+            p.angVel *= 0.85;
+          }
+        } else if (p.y <= minY) {
+          p.y = minY;
+          p.vy = -p.vy * 0.55;
+        }
+
+        // Side wall bounces
+        if (p.x >= maxX) {
+          p.x = maxX;
+          p.vx = -Math.abs(p.vx) * 0.65;
+          p.angVel = -p.angVel * 0.8;
+        } else if (p.x <= minX) {
+          p.x = minX;
+          p.vx = Math.abs(p.vx) * 0.65;
+          p.angVel = -p.angVel * 0.8;
+        }
+
+        el.style.transform = `translate3d(${p.x}px, ${p.y}px, 0) rotate(${p.angle}deg)`;
+      } else if (el && p.mode === 'docked') {
+        el.style.transform = `translate3d(0px, 0px, 0) rotate(0deg)`;
+      }
+
+      rafId = requestAnimationFrame(step);
+    };
+
+    rafId = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(rafId);
+  }, []);
+
+  const handleCrestPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    e.stopPropagation();
+    (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+
+    const p = physicsRef.current;
+    p.startPointerX = e.clientX;
+    p.startPointerY = e.clientY;
+    p.lastPointerX = e.clientX;
+    p.lastPointerY = e.clientY;
+    p.pointerMoved = false;
+
+    if (p.mode === 'docked') {
+      // Touching it knocks it loose with gravity!
+      p.dragOffsetX = 0;
+      p.dragOffsetY = 0;
+    } else {
+      p.dragOffsetX = e.clientX - p.x;
+      p.dragOffsetY = e.clientY - p.y;
+    }
+
+    p.mode = 'dragging';
+    p.vx = 0;
+    p.vy = 0;
+    p.angVel = 0;
+    setCrestMode('dragging');
+  };
+
+  const handleCrestPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    const p = physicsRef.current;
+    if (p.mode !== 'dragging' || !crestRef.current) return;
+    e.stopPropagation();
+
+    const movedDist = Math.hypot(e.clientX - p.startPointerX, e.clientY - p.startPointerY);
+    if (movedDist > 4) p.pointerMoved = true;
+
+    const dx = e.clientX - p.lastPointerX;
+    const dy = e.clientY - p.lastPointerY;
+    p.vx = dx * 0.85;
+    p.vy = dy * 0.85;
+    p.angVel = dx * 0.6;
+    p.lastPointerX = e.clientX;
+    p.lastPointerY = e.clientY;
+
+    if (p.pointerMoved) {
+      p.x = e.clientX - p.dragOffsetX;
+      p.y = e.clientY - p.dragOffsetY;
+      p.angle = Math.max(-25, Math.min(25, dx * 1.4));
+
+      const distFromHome = Math.hypot(p.x, p.y);
+      setIsNearSocket(distFromHome <= NEAR_RADIUS);
+
+      crestRef.current.style.transform = `translate3d(${p.x}px, ${p.y}px, 0) rotate(${p.angle}deg) scale(1.08)`;
+    }
+  };
+
+  const handleCrestPointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
+    const p = physicsRef.current;
+    if (p.mode !== 'dragging') return;
+    e.stopPropagation();
+
+    const distFromHome = Math.hypot(p.x, p.y);
+
+    // If they tapped it without dragging (or barely moved it while docked), knock it off with gravity!
+    if (!p.pointerMoved && distFromHome < 10) {
+      p.mode = 'falling';
+      p.vx = (Math.random() - 0.5) * 7;
+      p.vy = -4.5;
+      p.angVel = (Math.random() - 0.5) * 12;
+      setCrestMode('falling');
+      setIsNearSocket(false);
+      return;
+    }
+
+    // If dropped inside the exact socket radius -> Magnetic Snap back into place!
+    if (distFromHome <= SNAP_RADIUS) {
+      p.x = 0;
+      p.y = 0;
+      p.vx = 0;
+      p.vy = 0;
+      p.angle = 0;
+      p.angVel = 0;
+      p.mode = 'docked';
+      setCrestMode('docked');
+      setIsNearSocket(false);
+      setJustSnapped(true);
+      setTimeout(() => setJustSnapped(false), 550);
+
+      // Trigger celebration prism burst at the socket!
+      if (socketRef.current && spawnBurstRef.current) {
+        const rect = socketRef.current.getBoundingClientRect();
+        spawnBurstRef.current(rect.left + rect.width / 2, rect.top + rect.height / 2, 18);
+      }
+    } else {
+      // Dropped outside the radius -> Gravity takes over and it falls!
+      p.mode = 'falling';
+      setCrestMode('falling');
+      setIsNearSocket(false);
+    }
+  };
+
+  // Background Rolling Orb & Celebration Particle Canvas
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
@@ -99,7 +269,6 @@ export const HomePage: React.FC = () => {
     resize();
     window.addEventListener('resize', resize);
 
-    // Floating ambient brand orbs
     const orbCount = Math.min(30, Math.max(16, Math.floor((width * height) / 42000)));
     const orbs: Orb[] = Array.from({ length: orbCount }, (_, i) => ({
       x: Math.random() * width,
@@ -111,7 +280,24 @@ export const HomePage: React.FC = () => {
       alpha: 0.45 + Math.random() * 0.35,
     }));
 
-    // Rolling hero ball state
+    spawnBurstRef.current = (bx: number, by: number, count = 12) => {
+      for (let i = 0; i < count; i++) {
+        const angle = (Math.PI * 2 * i) / count + Math.random() * 0.3;
+        const speed = 2.8 + Math.random() * 5;
+        orbs.push({
+          x: bx,
+          y: by,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 2.2,
+          r: 4 + Math.random() * 7,
+          color: BRAND_COLORS[Math.floor(Math.random() * BRAND_COLORS.length)],
+          alpha: 0.95,
+          isBurst: true,
+          life: 1.0,
+        });
+      }
+    };
+
     const roller = {
       x: -40,
       y: height * 0.5,
@@ -135,23 +321,8 @@ export const HomePage: React.FC = () => {
 
     const handlePointerDown = (e: PointerEvent) => {
       const target = e.target as HTMLElement | null;
-      if (target && target.closest('a, button')) return;
-
-      for (let i = 0; i < 12; i++) {
-        const angle = (Math.PI * 2 * i) / 12 + Math.random() * 0.3;
-        const speed = 2.5 + Math.random() * 4.5;
-        orbs.push({
-          x: e.clientX,
-          y: e.clientY,
-          vx: Math.cos(angle) * speed,
-          vy: Math.sin(angle) * speed - 2,
-          r: 4 + Math.random() * 7,
-          color: BRAND_COLORS[Math.floor(Math.random() * BRAND_COLORS.length)],
-          alpha: 0.9,
-          isBurst: true,
-          life: 1.0,
-        });
-      }
+      if (target && target.closest('a, button, [data-crest]')) return;
+      spawnBurstRef.current?.(e.clientX, e.clientY, 12);
     };
 
     window.addEventListener('pointermove', handlePointerMove);
@@ -170,7 +341,6 @@ export const HomePage: React.FC = () => {
       const getWaveY = (x: number) =>
         trackBaseY + Math.sin(x * 0.008 + tick * 0.7) * waveAmp;
 
-      // Subtle curved guide ribbon
       ctx.beginPath();
       for (let x = 0; x <= width; x += 16) {
         const y = getWaveY(x);
@@ -198,7 +368,6 @@ export const HomePage: React.FC = () => {
         roller.y = getWaveY(roller.x) - roller.r;
       }
 
-      // Subtle constellation lines between nearby ambient orbs
       for (let i = 0; i < orbs.length; i++) {
         if (orbs[i].isBurst) continue;
         for (let j = i + 1; j < orbs.length; j++) {
@@ -218,7 +387,6 @@ export const HomePage: React.FC = () => {
         }
       }
 
-      // Update & draw floating + burst orbs
       for (let i = orbs.length - 1; i >= 0; i--) {
         const o = orbs[i];
 
@@ -281,7 +449,6 @@ export const HomePage: React.FC = () => {
         ctx.arc(o.x, o.y, o.r, 0, Math.PI * 2);
         ctx.fillStyle = o.color;
         ctx.fill();
-        // Glossy inner highlight dot on larger orbs
         if (o.r > 10) {
           ctx.beginPath();
           ctx.arc(o.x - o.r * 0.3, o.y - o.r * 0.3, o.r * 0.22, 0, Math.PI * 2);
@@ -291,7 +458,6 @@ export const HomePage: React.FC = () => {
         ctx.restore();
       }
 
-      // Draw rolling ball comet trail
       for (let i = 0; i < roller.trail.length; i++) {
         const t = roller.trail[i];
         const ratio = (i + 1) / roller.trail.length;
@@ -304,7 +470,6 @@ export const HomePage: React.FC = () => {
         ctx.restore();
       }
 
-      // Draw glossy rolling prism ball with rotating highlight
       ctx.save();
       ctx.translate(roller.x, roller.y);
       ctx.rotate(roller.angle);
@@ -346,7 +511,7 @@ export const HomePage: React.FC = () => {
 
   return (
     <div className="relative min-h-screen w-full overflow-hidden bg-background text-text-primary flex flex-col justify-between select-none">
-      {/* Subtle Ambient SVG Dot Grid & Glowing Aurora Mesh */}
+      {/* Subtle Ambient SVG Dot Grid & Drifting Aurora Mesh */}
       <div aria-hidden="true" className="fixed inset-0 pointer-events-none z-0 overflow-hidden">
         <svg className="absolute inset-0 w-full h-full opacity-[0.28] dark:opacity-[0.16]" xmlns="http://www.w3.org/2000/svg">
           <defs>
@@ -402,7 +567,7 @@ export const HomePage: React.FC = () => {
       </header>
 
       {/* Simple, Centered Interactive 3D Liquid Glass Hero Card */}
-      <main className="relative z-10 flex-1 flex items-center justify-center px-4 pb-16">
+      <main className="relative z-20 flex-1 flex items-center justify-center px-4 pb-16">
         <div
           ref={cardRef}
           onPointerMove={handleCardPointerMove}
@@ -411,44 +576,69 @@ export const HomePage: React.FC = () => {
             transform: `perspective(1000px) rotateX(${tilt.rx}deg) rotateY(${tilt.ry}deg)`,
             transition: tilt.rx === 0 && tilt.ry === 0 ? 'transform 0.45s cubic-bezier(0.22, 1, 0.36, 1)' : 'transform 0.08s ease-out',
           }}
-          className="bg-surface backdrop-blur-xl border border-border rounded-2xl p-8 sm:p-10 max-w-md w-full text-center shadow-subtle animate-glide-in will-change-transform"
+          className="relative bg-surface backdrop-blur-xl border border-border rounded-2xl p-8 sm:p-10 max-w-md w-full text-center shadow-subtle animate-glide-in will-change-transform"
         >
-          {/* Moveable / Draggable Rupee-Sparkle Crest */}
+          {/* Exact-Radius Socket + Gravity-Enabled Moveable Crest */}
           <div
-            onPointerDown={handleCrestPointerDown}
-            onPointerMove={handleCrestPointerMove}
-            onPointerUp={handleCrestPointerUp}
-            onPointerCancel={handleCrestPointerUp}
-            title="Drag me!"
-            style={{
-              transform: `translate3d(${crestOffset.x}px, ${crestOffset.y}px, 0) scale(${isDraggingCrest ? 1.1 : 1})`,
-              transition: isDraggingCrest
-                ? 'none'
-                : 'transform 0.55s cubic-bezier(0.34, 1.56, 0.64, 1)',
-              touchAction: 'none',
-            }}
-            className={`relative w-18 h-18 mx-auto mb-5 flex items-center justify-center z-20 ${
-              isDraggingCrest ? 'cursor-grabbing' : 'cursor-grab animate-bounce-slow'
-            }`}
+            ref={socketRef}
+            className="relative w-[72px] h-[72px] mx-auto mb-5 flex items-center justify-center"
           >
-            <svg width="72" height="72" viewBox="0 0 72 72" fill="none" xmlns="http://www.w3.org/2000/svg" className="drop-shadow-sm">
-              <defs>
-                <linearGradient id="crestGrad" x1="0" y1="0" x2="72" y2="72" gradientUnits="userSpaceOnUse">
-                  <stop offset="0%" stopColor="#2563EB" />
-                  <stop offset="55%" stopColor="#2DD4BF" />
-                  <stop offset="100%" stopColor="#F59E0B" />
-                </linearGradient>
-              </defs>
-              <rect x="6" y="6" width="60" height="60" rx="18" fill="url(#crestGrad)" />
-              <circle cx="56" cy="16" r="5" fill="#FFFFFF" fillOpacity="0.9" />
-              <path
-                d="M27 25H44M27 32H44M36 25C39.5 25 42 27.2 42 30.2C42 33.4 39.2 35.8 34.5 35.8H29L41.5 48"
-                stroke="#FFFFFF"
-                strokeWidth="3.2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
+            {/* Target Socket Ring (lights up when crest is detached or dragged near) */}
+            <div
+              className={`absolute inset-0 rounded-[20px] border-2 border-dashed transition-all duration-300 flex items-center justify-center ${
+                crestMode === 'docked'
+                  ? 'border-transparent scale-95 opacity-0'
+                  : isNearSocket
+                  ? 'border-info bg-info/15 scale-110 opacity-100 shadow-[0_0_24px_rgba(45,212,191,0.45)]'
+                  : 'border-primary/45 bg-primary-soft/40 scale-100 opacity-100 animate-pulse'
+              }`}
+            >
+              {crestMode !== 'docked' && (
+                <span className="text-[9px] font-bold uppercase tracking-wider text-text-secondary">
+                  {isNearSocket ? 'Drop!' : 'Socket'}
+                </span>
+              )}
+            </div>
+
+            {/* The Gravity-Physics Rupee-Sparkle Crest */}
+            <div
+              ref={crestRef}
+              data-crest="true"
+              onPointerDown={handleCrestPointerDown}
+              onPointerMove={handleCrestPointerMove}
+              onPointerUp={handleCrestPointerUp}
+              onPointerCancel={handleCrestPointerUp}
+              title={crestMode === 'docked' ? 'Tap or drag me — I have gravity!' : 'Drag me back into the socket!'}
+              style={{ touchAction: 'none' }}
+              className={`relative z-40 w-[72px] h-[72px] flex items-center justify-center will-change-transform ${
+                crestMode === 'dragging'
+                  ? 'cursor-grabbing'
+                  : crestMode === 'falling'
+                  ? 'cursor-grab'
+                  : justSnapped
+                  ? 'cursor-grab scale-110 transition-transform duration-300'
+                  : 'cursor-grab animate-bounce-slow hover:scale-105 transition-transform'
+              }`}
+            >
+              <svg width="72" height="72" viewBox="0 0 72 72" fill="none" xmlns="http://www.w3.org/2000/svg" className="drop-shadow-md pointer-events-none">
+                <defs>
+                  <linearGradient id="crestGrad" x1="0" y1="0" x2="72" y2="72" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stopColor="#2563EB" />
+                    <stop offset="55%" stopColor="#2DD4BF" />
+                    <stop offset="100%" stopColor="#F59E0B" />
+                  </linearGradient>
+                </defs>
+                <rect x="6" y="6" width="60" height="60" rx="18" fill="url(#crestGrad)" />
+                <circle cx="56" cy="16" r="5" fill="#FFFFFF" fillOpacity="0.9" />
+                <path
+                  d="M27 25H44M27 32H44M36 25C39.5 25 42 27.2 42 30.2C42 33.4 39.2 35.8 34.5 35.8H29L41.5 48"
+                  stroke="#FFFFFF"
+                  strokeWidth="3.2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+            </div>
           </div>
 
           <h1 className="text-4xl sm:text-5xl font-display tracking-tight text-text-primary leading-[1.08]">
@@ -487,7 +677,11 @@ export const HomePage: React.FC = () => {
 
           <p className="mt-5 text-[11px] text-text-secondary/80 flex items-center justify-center gap-1.5">
             <Sparkles className="w-3.5 h-3.5 text-primary" />
-            <span>Drag the crest, move cursor, or tap anywhere to play</span>
+            <span>
+              {crestMode === 'docked'
+                ? 'Tap the badge above to drop it — then put it back!'
+                : 'Grab the badge and drop it back into its glowing socket!'}
+            </span>
           </p>
         </div>
       </main>
