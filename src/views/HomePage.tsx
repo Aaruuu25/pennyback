@@ -40,7 +40,7 @@ export const HomePage: React.FC = () => {
 
   useEffect(() => {
     if (!showPreloader) return;
-    const timer = window.setTimeout(() => setShowPreloader(false), 1650);
+    const timer = window.setTimeout(() => setShowPreloader(false), 1800);
     return () => window.clearTimeout(timer);
   }, [showPreloader]);
 
@@ -522,7 +522,7 @@ export const HomePage: React.FC = () => {
           aria-hidden="true"
           className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-background pointer-events-none pb-preloader-overlay"
         >
-          <div className="relative flex items-center justify-center w-28 h-28">
+          <div className="relative flex items-center justify-center w-28 h-28 pb-preloader-emblem">
             <div
               className="absolute inset-0 rounded-full blur-2xl opacity-40 pb-preloader-glow"
               style={{ background: 'radial-gradient(circle, #2563EB 0%, #2DD4BF 55%, transparent 75%)' }}
