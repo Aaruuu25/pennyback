@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { ArrowRight, Sun, Moon, Sparkles, Zap, MessageSquare, ShieldCheck } from 'lucide-react';
 import { useStore, applyThemeToDocument } from '../store/useStore';
 
-const BRAND_COLORS = ['#14213D', '#FF6B5B', '#F4EDED', '#2A4073', '#FF968A'];
+const BRAND_COLORS = ['#2563EB', '#2DD4BF', '#F59E0B', '#FB7185', '#60A5FA'];
 
 interface Orb {
   x: number;
@@ -166,7 +166,7 @@ export const HomePage: React.FC = () => {
           if (dist < 135) {
             ctx.save();
             ctx.globalAlpha = ((135 - dist) / 135) * 0.16;
-            ctx.strokeStyle = '#14213D';
+            ctx.strokeStyle = '#2DD4BF';
             ctx.lineWidth = 1;
             ctx.beginPath();
             ctx.moveTo(orbs[i].x, orbs[i].y);
@@ -258,23 +258,23 @@ export const HomePage: React.FC = () => {
         ctx.globalAlpha = ratio * 0.28;
         ctx.beginPath();
         ctx.arc(t.x, t.y, t.r * ratio * 0.85, 0, Math.PI * 2);
-        ctx.fillStyle = '#FF6B5B';
+        ctx.fillStyle = '#2DD4BF';
         ctx.fill();
         ctx.restore();
       }
 
-      // Draw glossy rolling ball with rotating highlight
+      // Draw glossy rolling prism ball with rotating highlight
       ctx.save();
       ctx.translate(roller.x, roller.y);
       ctx.rotate(roller.angle);
 
-      ctx.shadowColor = '#FF6B5B';
-      ctx.shadowBlur = 20;
+      ctx.shadowColor = '#2DD4BF';
+      ctx.shadowBlur = 22;
 
       const grad = ctx.createRadialGradient(-5, -5, 2, 0, 0, roller.r);
-      grad.addColorStop(0, '#FF6B5B');
-      grad.addColorStop(0.65, '#14213D');
-      grad.addColorStop(1, '#0E172C');
+      grad.addColorStop(0, '#2DD4BF');
+      grad.addColorStop(0.55, '#2563EB');
+      grad.addColorStop(1, '#090B10');
 
       ctx.beginPath();
       ctx.arc(0, 0, roller.r, 0, Math.PI * 2);
@@ -284,7 +284,7 @@ export const HomePage: React.FC = () => {
       ctx.shadowBlur = 0;
       ctx.beginPath();
       ctx.arc(roller.r * 0.45, 0, 3.8, 0, Math.PI * 2);
-      ctx.fillStyle = '#F4EDED';
+      ctx.fillStyle = '#FBBF24';
       ctx.fill();
 
       ctx.restore();
@@ -317,12 +317,16 @@ export const HomePage: React.FC = () => {
         </svg>
 
         <div
-          className="absolute -top-28 -left-28 w-96 h-96 rounded-full blur-3xl opacity-25 dark:opacity-35"
-          style={{ background: 'radial-gradient(circle, #14213D 0%, transparent 70%)' }}
+          className="absolute -top-28 -left-28 w-[30rem] h-[30rem] rounded-full blur-3xl opacity-25 dark:opacity-35"
+          style={{ background: 'radial-gradient(circle, #2563EB 0%, transparent 70%)' }}
         />
         <div
-          className="absolute -bottom-24 -right-24 w-[28rem] h-[28rem] rounded-full blur-3xl opacity-25 dark:opacity-20"
-          style={{ background: 'radial-gradient(circle, #FF6B5B 0%, transparent 70%)' }}
+          className="absolute -bottom-24 -right-24 w-[32rem] h-[32rem] rounded-full blur-3xl opacity-25 dark:opacity-30"
+          style={{ background: 'radial-gradient(circle, #2DD4BF 0%, transparent 70%)' }}
+        />
+        <div
+          className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[26rem] h-[26rem] rounded-full blur-3xl opacity-15 dark:opacity-20"
+          style={{ background: 'radial-gradient(circle, #F59E0B 0%, transparent 70%)' }}
         />
       </div>
 
@@ -364,16 +368,16 @@ export const HomePage: React.FC = () => {
             <svg width="72" height="72" viewBox="0 0 72 72" fill="none" xmlns="http://www.w3.org/2000/svg" className="drop-shadow-sm">
               <defs>
                 <linearGradient id="crestGrad" x1="0" y1="0" x2="72" y2="72" gradientUnits="userSpaceOnUse">
-                  <stop offset="0%" stopColor="#14213D" />
-                  <stop offset="65%" stopColor="#263B6B" />
-                  <stop offset="100%" stopColor="#FF6B5B" />
+                  <stop offset="0%" stopColor="#2563EB" />
+                  <stop offset="55%" stopColor="#2DD4BF" />
+                  <stop offset="100%" stopColor="#F59E0B" />
                 </linearGradient>
               </defs>
               <rect x="6" y="6" width="60" height="60" rx="18" fill="url(#crestGrad)" />
-              <circle cx="56" cy="16" r="5" fill="#F4EDED" />
+              <circle cx="56" cy="16" r="5" fill="#FFFFFF" fillOpacity="0.9" />
               <path
                 d="M27 25H44M27 32H44M36 25C39.5 25 42 27.2 42 30.2C42 33.4 39.2 35.8 34.5 35.8H29L41.5 48"
-                stroke="#F4EDED"
+                stroke="#FFFFFF"
                 strokeWidth="3.2"
                 strokeLinecap="round"
                 strokeLinejoin="round"
@@ -381,8 +385,8 @@ export const HomePage: React.FC = () => {
             </svg>
           </div>
 
-          <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-text-primary">
-            PennyBack
+          <h1 className="text-4xl sm:text-5xl font-display tracking-tight text-text-primary leading-[1.08]">
+            PennyBack, <span className="italic text-info">effortlessly.</span>
           </h1>
 
           <p className="text-sm sm:text-base text-text-secondary mt-2 leading-relaxed">

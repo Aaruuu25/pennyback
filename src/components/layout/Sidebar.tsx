@@ -52,7 +52,7 @@ export const Sidebar: React.FC<Props> = ({ onOpenNewInvoice, onOpenShortcuts }) 
       {/* Brand Header */}
       <div className="p-5 border-b border-border/70">
         <Link to="/" className="flex items-center gap-3 group" title="Back to PennyBack Home">
-          <div className="w-10 h-10 rounded-card bg-gradient-to-br from-[#14213D] to-[#FF6B5B] text-[#F4EDED] flex items-center justify-center font-bold text-lg shadow-xs group-hover:scale-105 transition-transform">
+          <div className="w-10 h-10 rounded-card bg-gradient-to-br from-[#2563EB] via-[#0D9488] to-[#F59E0B] text-white flex items-center justify-center font-bold text-lg shadow-xs group-hover:scale-105 transition-transform">
             PB
           </div>
           <div>

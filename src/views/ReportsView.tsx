@@ -85,13 +85,13 @@ export const ReportsView: React.FC = () => {
     URL.revokeObjectURL(url);
   };
 
-  // Progression from Navy (not due) through warm soft Navy/Coral to deep Coral (61+)
+  // Prism progression from Cobalt (not due) through Teal/Gold to Rose/Crimson (61+)
   const bucketStyles: Record<string, { bg: string; text: string; patternBadge: string }> = {
-    not_due: { bg: '#14213D', text: '#F4EDED', patternBadge: '○' },
-    '1_30': { bg: '#344D80', text: '#F4EDED', patternBadge: '◐' },
-    '31_60': { bg: '#FF6B5B', text: '#14213D', patternBadge: '◑' },
-    '61_90': { bg: '#C8382B', text: '#F4EDED', patternBadge: '●' },
-    '90_plus': { bg: '#8C2017', text: '#F4EDED', patternBadge: '▲' },
+    not_due: { bg: '#2563EB', text: '#FFFFFF', patternBadge: '○' },
+    '1_30': { bg: '#2DD4BF', text: '#090B10', patternBadge: '◐' },
+    '31_60': { bg: '#F59E0B', text: '#090B10', patternBadge: '◑' },
+    '61_90': { bg: '#FB7185', text: '#090B10', patternBadge: '●' },
+    '90_plus': { bg: '#BE123C', text: '#FFFFFF', patternBadge: '▲' },
   };
 
   return (

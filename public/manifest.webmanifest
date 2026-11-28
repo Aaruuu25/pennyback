@@ -4,8 +4,8 @@
   "description": "Know who owes you money, who broke a promise, and who to call today — in 2 minutes.",
   "start_url": "/today",
   "display": "standalone",
-  "background_color": "#F4EDED",
-  "theme_color": "#14213D",
+  "background_color": "#090B10",
+  "theme_color": "#2563EB",
   "orientation": "portrait-primary",
   "icons": [
     {

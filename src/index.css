@@ -3,97 +3,95 @@
 @tailwind utilities;
 
 :root {
-  /* Navy (#14213D), Cream (#F4EDED), Coral (#FF6B5B) — Light Glass Theme */
-  --bg-app: #F4EDED;
-  --surface: rgba(255, 252, 252, 0.74);
-  --surface-subtle: rgba(20, 33, 61, 0.055);
-  --border: rgba(20, 33, 61, 0.13);
-  --text-primary: #14213D;
-  --text-secondary: #485673;
+  /* Quartz & Electric Cobalt — Light Liquid Glass Theme */
+  --bg-app: #F3F5F9;
+  --surface: rgba(255, 255, 255, 0.72);
+  --surface-subtle: rgba(15, 23, 42, 0.045);
+  --border: rgba(15, 23, 42, 0.11);
+  --text-primary: #0B0F19;
+  --text-secondary: #4B5565;
 
   /* Brand semantic roles (Light) */
-  --primary: #14213D;
-  --primary-hover: #1E325C;
-  --primary-soft: rgba(20, 33, 61, 0.08);
-  --text-on-primary: #F4EDED;
+  --primary: #1D4ED8;
+  --primary-hover: #1E40AF;
+  --primary-soft: rgba(29, 78, 216, 0.10);
+  --text-on-primary: #FFFFFF;
 
-  --info: #344D80;
-  --info-soft: rgba(20, 33, 61, 0.08);
-  --info-text: #14213D;
+  --info: #0D9488;
+  --info-soft: rgba(13, 148, 136, 0.11);
+  --info-text: #0F766E;
 
-  --success: #1F8A70;
-  --success-soft: rgba(31, 138, 112, 0.12);
-  --success-text: #146C57;
+  --success: #10B981;
+  --success-soft: rgba(16, 185, 129, 0.12);
+  --success-text: #047857;
 
-  --danger: #FF6B5B;
-  --danger-soft: rgba(255, 107, 91, 0.14);
-  --danger-text: #C8382B;
+  --danger: #F43F5E;
+  --danger-soft: rgba(244, 63, 94, 0.12);
+  --danger-text: #BE123C;
 
-  --attention: #E98A3C;
-  --attention-soft: rgba(233, 138, 60, 0.14);
-  --attention-text: #944A0B;
+  --attention: #F59E0B;
+  --attention-soft: rgba(245, 158, 11, 0.13);
+  --attention-text: #B45309;
 
-  /* Text on bright Coral fill */
-  --text-on-brand: #14213D;
+  --text-on-brand: #0B0F19;
 
-  /* Focus ring & glass specular highlights */
-  --ring: #FF6B5B;
-  --ring-offset: #F4EDED;
-  --glass-highlight: rgba(255, 255, 255, 0.75);
+  /* Focus ring & Liquid Glass specular bevels */
+  --ring: #2563EB;
+  --ring-offset: #F3F5F9;
+  --glass-highlight: rgba(255, 255, 255, 0.82);
 
-  /* Navy-tinted glass elevation */
-  --shadow-2xs: 0 1px 2px rgba(20, 33, 61, 0.04);
-  --shadow-xs: 0 2px 8px -2px rgba(20, 33, 61, 0.08), inset 0 1px 0 var(--glass-highlight);
-  --shadow-card: 0 4px 16px -4px rgba(20, 33, 61, 0.08), 0 1px 3px rgba(20, 33, 61, 0.04), inset 0 1px 0 var(--glass-highlight);
-  --shadow-card-hover: 0 10px 26px -6px rgba(20, 33, 61, 0.15), 0 2px 8px -2px rgba(255, 107, 91, 0.10), inset 0 1px 0 var(--glass-highlight);
-  --shadow-subtle: 0 16px 40px -8px rgba(20, 33, 61, 0.18), 0 4px 12px -2px rgba(20, 33, 61, 0.08), inset 0 1px 0 var(--glass-highlight);
+  /* Crisp Quartz Glass Elevation */
+  --shadow-2xs: 0 1px 2px rgba(11, 15, 25, 0.04);
+  --shadow-xs: 0 2px 8px -2px rgba(11, 15, 25, 0.07), inset 0 1px 0 var(--glass-highlight);
+  --shadow-card: 0 4px 18px -4px rgba(11, 15, 25, 0.07), 0 1px 3px rgba(11, 15, 25, 0.04), inset 0 1px 0 var(--glass-highlight);
+  --shadow-card-hover: 0 12px 28px -6px rgba(29, 78, 216, 0.14), 0 2px 10px -2px rgba(13, 148, 136, 0.08), inset 0 1px 0 var(--glass-highlight);
+  --shadow-subtle: 0 20px 48px -10px rgba(11, 15, 25, 0.16), 0 4px 12px -2px rgba(11, 15, 25, 0.06), inset 0 1px 0 var(--glass-highlight);
 }
 
 .dark {
-  /* Navy (#14213D), Cream (#F4EDED), Coral (#FF6B5B) — Dark Glass Theme */
-  --bg-app: #0E172C;
-  --surface: rgba(20, 33, 61, 0.72);
-  --surface-subtle: rgba(244, 237, 237, 0.07);
-  --border: rgba(244, 237, 237, 0.14);
-  --text-primary: #F4EDED;
-  --text-secondary: #B8C2D6;
+  /* Obsidian & Iridescent Prism — Dark Liquid Glass Theme */
+  --bg-app: #090B10;
+  --surface: rgba(18, 22, 33, 0.66);
+  --surface-subtle: rgba(255, 255, 255, 0.055);
+  --border: rgba(255, 255, 255, 0.12);
+  --text-primary: #F8FAFC;
+  --text-secondary: #94A3B8;
 
   /* Brand semantic roles (Dark) */
-  --primary: #FF6B5B;
-  --primary-hover: #FF8577;
-  --primary-soft: rgba(255, 107, 91, 0.16);
-  --text-on-primary: #14213D;
+  --primary: #2563EB;
+  --primary-hover: #3B82F6;
+  --primary-soft: rgba(37, 99, 235, 0.18);
+  --text-on-primary: #FFFFFF;
 
-  --info: #8FA7D6;
-  --info-soft: rgba(143, 167, 214, 0.15);
-  --info-text: #C2D2F2;
+  --info: #2DD4BF;
+  --info-soft: rgba(45, 212, 191, 0.14);
+  --info-text: #5EEAD4;
 
-  --success: #3ED6A8;
-  --success-soft: rgba(62, 214, 168, 0.15);
-  --success-text: #5EEAD4;
+  --success: #34D399;
+  --success-soft: rgba(52, 211, 153, 0.15);
+  --success-text: #6EE7B7;
 
-  --danger: #FF6B5B;
-  --danger-soft: rgba(255, 107, 91, 0.18);
-  --danger-text: #FF9488;
+  --danger: #FB7185;
+  --danger-soft: rgba(251, 113, 133, 0.16);
+  --danger-text: #FDA4AF;
 
-  --attention: #FFB067;
-  --attention-soft: rgba(255, 176, 103, 0.16);
-  --attention-text: #FFC994;
+  --attention: #FBBF24;
+  --attention-soft: rgba(251, 191, 36, 0.15);
+  --attention-text: #FDE68A;
 
-  /* Text on bright Coral fill in dark mode */
-  --text-on-brand: #14213D;
+  --text-on-brand: #090B10;
 
-  /* Focus ring & glass specular highlights */
-  --ring: #FF6B5B;
-  --ring-offset: #14213D;
-  --glass-highlight: rgba(244, 237, 237, 0.10);
+  /* Focus ring & Liquid Glass specular bevels */
+  --ring: #3B82F6;
+  --ring-offset: #090B10;
+  --glass-highlight: rgba(255, 255, 255, 0.14);
 
-  /* Deep Navy glass elevation */
-  --shadow-2xs: 0 1px 3px rgba(5, 10, 22, 0.35);
-  --shadow-xs: 0 2px 8px -2px rgba(5, 10, 22, 0.45), inset 0 1px 0 var(--glass-highlight);
-  --shadow-card: 0 6px 20px -4px rgba(5, 10, 22, 0.48), inset 0 1px 0 var(--glass-highlight);
-  --shadow-card-hover: 0 12px 28px -6px rgba(5, 10, 22, 0.65), 0 0 0 1px rgba(255, 107, 91, 0.22), inset 0 1px 0 var(--glass-highlight);
-  --shadow-subtle: 0 18px 44px -8px rgba(4, 8, 18, 0.72), inset 0 1px 0 var(--glass-highlight);
+  /* Deep Obsidian Glass Elevation */
+  --shadow-2xs: 0 1px 3px rgba(0, 0, 0, 0.4);
+  --shadow-xs: 0 2px 8px -2px rgba(0, 0, 0, 0.5), inset 0 1px 0 var(--glass-highlight);
+  --shadow-card: 0 6px 22px -4px rgba(0, 0, 0, 0.55), inset 0 1px 0 var(--glass-highlight), inset 1px 0 0 rgba(255, 255, 255, 0.05);
+  --shadow-card-hover: 0 14px 32px -6px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(59, 130, 246, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  --shadow-subtle: 0 22px 52px -10px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.18);
 }
 
 @layer base {
@@ -106,8 +104,14 @@
     accent-color: var(--primary);
   }
 
-  h1, h2, h3, h4, h5, h6 {
-    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  h1 {
+    font-family: 'Instrument Serif', Georgia, serif;
+    font-weight: 400 !important;
+    letter-spacing: -0.015em;
+  }
+
+  h2, h3, h4, h5, h6 {
+    font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   }
 
   .tabular-nums {
@@ -137,10 +141,10 @@
   }
 }
 
-/* Frosted Glassmorphism utility applied automatically to surfaces */
+/* Liquid Glassmorphism utility applied automatically to surfaces */
 .bg-surface {
-  backdrop-filter: blur(14px) saturate(135%);
-  -webkit-backdrop-filter: blur(14px) saturate(135%);
+  backdrop-filter: blur(20px) saturate(165%);
+  -webkit-backdrop-filter: blur(20px) saturate(165%);
 }
 
 /* Custom subtle shadow tokens */

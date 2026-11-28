@@ -53,12 +53,13 @@ export default {
         },
       },
       fontFamily: {
-        heading: ['"Plus Jakarta Sans"', 'system-ui', '-apple-system', '"Segoe UI"', 'Roboto', 'sans-serif'],
+        display: ['"Instrument Serif"', 'Georgia', 'serif'],
+        heading: ['"Instrument Serif"', '"Inter"', 'system-ui', 'sans-serif'],
         sans: ['"Inter"', 'system-ui', '-apple-system', '"Segoe UI"', 'Roboto', 'sans-serif'],
       },
       borderRadius: {
-        card: '10px',
-        btn: '8px',
+        card: '14px',
+        btn: '10px',
       },
       ringColor: {
         DEFAULT: 'var(--ring)',
