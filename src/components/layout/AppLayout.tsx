@@ -56,11 +56,29 @@ export const AppLayout: React.FC = () => {
   }, []);
 
   return (
-    <div className="min-h-screen bg-background flex flex-col selection:bg-primary-soft selection:text-primary">
-      {/* Top Demo Notice */}
-      <DemoNotice />
+    <div className="relative min-h-screen bg-background flex flex-col selection:bg-primary-soft selection:text-primary">
+      {/* Ambient Navy & Coral Glassmorphism Backdrop Mesh */}
+      <div aria-hidden="true" className="fixed inset-0 pointer-events-none z-0 overflow-hidden">
+        <div
+          className="absolute -top-32 -left-24 w-[28rem] h-[28rem] rounded-full blur-3xl opacity-20 dark:opacity-35"
+          style={{ background: 'radial-gradient(circle, #14213D 0%, transparent 70%)' }}
+        />
+        <div
+          className="absolute top-1/3 -right-28 w-[30rem] h-[30rem] rounded-full blur-3xl opacity-20 dark:opacity-20"
+          style={{ background: 'radial-gradient(circle, #FF6B5B 0%, transparent 70%)' }}
+        />
+        <div
+          className="absolute -bottom-32 left-1/3 w-[26rem] h-[26rem] rounded-full blur-3xl opacity-15 dark:opacity-20"
+          style={{ background: 'radial-gradient(circle, #14213D 0%, transparent 70%)' }}
+        />
+      </div>
 
-      <div className="flex-1 flex w-full">
+      {/* Top Demo Notice */}
+      <div className="relative z-10">
+        <DemoNotice />
+      </div>
+
+      <div className="relative z-10 flex-1 flex w-full">
         {/* Desktop Sidebar */}
         <Sidebar
           onOpenNewInvoice={() => setIsInvoiceModalOpen(true)}

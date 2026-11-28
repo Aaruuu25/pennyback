@@ -3,95 +3,97 @@
 @tailwind utilities;
 
 :root {
-  /* Purple-tinted backgrounds & neutrals */
-  --bg-app: #F6F5FB;
-  --surface: #FFFFFF;
-  --surface-subtle: #EEEDF7;
-  --border: #DAD7EC;
-  --text-primary: #1E1B33;
-  --text-secondary: #5B5877;
+  /* Navy (#14213D), Cream (#F4EDED), Coral (#FF6B5B) — Light Glass Theme */
+  --bg-app: #F4EDED;
+  --surface: rgba(255, 252, 252, 0.74);
+  --surface-subtle: rgba(20, 33, 61, 0.055);
+  --border: rgba(20, 33, 61, 0.13);
+  --text-primary: #14213D;
+  --text-secondary: #485673;
 
   /* Brand semantic roles (Light) */
-  --primary: #6457a6;
-  --primary-hover: #53478F;
-  --primary-soft: #ECEAF7;
-  --text-on-primary: #FFFFFF;
+  --primary: #14213D;
+  --primary-hover: #1E325C;
+  --primary-soft: rgba(20, 33, 61, 0.08);
+  --text-on-primary: #F4EDED;
 
-  --info: #7d7abc;
-  --info-soft: #EAE9F5;
-  --info-text: #4F4590;
+  --info: #344D80;
+  --info-soft: rgba(20, 33, 61, 0.08);
+  --info-text: #14213D;
 
-  --success: #23f0c7;
-  --success-soft: #DDFBF5;
-  --success-text: #076B58;
+  --success: #1F8A70;
+  --success-soft: rgba(31, 138, 112, 0.12);
+  --success-text: #146C57;
 
-  --danger: #ef767a;
-  --danger-soft: #FDE7E8;
-  --danger-text: #B8383D;
+  --danger: #FF6B5B;
+  --danger-soft: rgba(255, 107, 91, 0.14);
+  --danger-text: #C8382B;
 
-  --attention: #ffe347;
-  --attention-soft: #FFF8CC;
-  --attention-text: #7A6500;
+  --attention: #E98A3C;
+  --attention-soft: rgba(233, 138, 60, 0.14);
+  --attention-text: #944A0B;
 
-  /* Text on bright brand fills (Mint, Coral, Yellow) */
-  --text-on-brand: #1E1B33;
+  /* Text on bright Coral fill */
+  --text-on-brand: #14213D;
 
-  /* Focus ring & UI component outlines */
-  --ring: #7d7abc;
-  --ring-offset: #FFFFFF;
+  /* Focus ring & glass specular highlights */
+  --ring: #FF6B5B;
+  --ring-offset: #F4EDED;
+  --glass-highlight: rgba(255, 255, 255, 0.75);
 
-  /* Neutral subtle shadow with purple tint */
-  --shadow-2xs: 0 1px 2px rgba(30, 27, 51, 0.04);
-  --shadow-xs: 0 2px 6px -1px rgba(30, 27, 51, 0.06), 0 1px 3px -1px rgba(30, 27, 51, 0.04);
-  --shadow-card: 0 2px 8px -2px rgba(30, 27, 51, 0.06), 0 1px 3px rgba(30, 27, 51, 0.04);
-  --shadow-card-hover: 0 8px 20px -4px rgba(100, 87, 166, 0.12), 0 2px 6px -1px rgba(30, 27, 51, 0.05);
-  --shadow-subtle: 0 10px 30px -5px rgba(30, 27, 51, 0.14), 0 4px 10px -2px rgba(30, 27, 51, 0.06);
+  /* Navy-tinted glass elevation */
+  --shadow-2xs: 0 1px 2px rgba(20, 33, 61, 0.04);
+  --shadow-xs: 0 2px 8px -2px rgba(20, 33, 61, 0.08), inset 0 1px 0 var(--glass-highlight);
+  --shadow-card: 0 4px 16px -4px rgba(20, 33, 61, 0.08), 0 1px 3px rgba(20, 33, 61, 0.04), inset 0 1px 0 var(--glass-highlight);
+  --shadow-card-hover: 0 10px 26px -6px rgba(20, 33, 61, 0.15), 0 2px 8px -2px rgba(255, 107, 91, 0.10), inset 0 1px 0 var(--glass-highlight);
+  --shadow-subtle: 0 16px 40px -8px rgba(20, 33, 61, 0.18), 0 4px 12px -2px rgba(20, 33, 61, 0.08), inset 0 1px 0 var(--glass-highlight);
 }
 
 .dark {
-  /* Purple-tinted dark backgrounds & neutrals */
-  --bg-app: #15122A;
-  --surface: #1E1A3A;
-  --surface-subtle: #272247;
-  --border: #3A3463;
-  --text-primary: #F1EFFA;
-  --text-secondary: #B3AFD6;
+  /* Navy (#14213D), Cream (#F4EDED), Coral (#FF6B5B) — Dark Glass Theme */
+  --bg-app: #0E172C;
+  --surface: rgba(20, 33, 61, 0.72);
+  --surface-subtle: rgba(244, 237, 237, 0.07);
+  --border: rgba(244, 237, 237, 0.14);
+  --text-primary: #F4EDED;
+  --text-secondary: #B8C2D6;
 
   /* Brand semantic roles (Dark) */
-  --primary: #7d7abc;
-  --primary-hover: #918EC9;
-  --primary-soft: #2A2550;
-  --text-on-primary: #15122A;
+  --primary: #FF6B5B;
+  --primary-hover: #FF8577;
+  --primary-soft: rgba(255, 107, 91, 0.16);
+  --text-on-primary: #14213D;
 
-  --info: #7d7abc;
-  --info-soft: #2A2550;
-  --info-text: #A5A2DD;
+  --info: #8FA7D6;
+  --info-soft: rgba(143, 167, 214, 0.15);
+  --info-text: #C2D2F2;
 
-  --success: #23f0c7;
-  --success-soft: #0F3A35;
-  --success-text: #23f0c7;
+  --success: #3ED6A8;
+  --success-soft: rgba(62, 214, 168, 0.15);
+  --success-text: #5EEAD4;
 
-  --danger: #ef767a;
-  --danger-soft: #402127;
-  --danger-text: #FF8F93;
+  --danger: #FF6B5B;
+  --danger-soft: rgba(255, 107, 91, 0.18);
+  --danger-text: #FF9488;
 
-  --attention: #ffe347;
-  --attention-soft: #3D3510;
-  --attention-text: #ffe347;
+  --attention: #FFB067;
+  --attention-soft: rgba(255, 176, 103, 0.16);
+  --attention-text: #FFC994;
 
-  /* Text on bright brand fills in dark mode */
-  --text-on-brand: #15122A;
+  /* Text on bright Coral fill in dark mode */
+  --text-on-brand: #14213D;
 
-  /* Focus ring & UI component outlines */
-  --ring: #918EC9;
-  --ring-offset: #1E1A3A;
+  /* Focus ring & glass specular highlights */
+  --ring: #FF6B5B;
+  --ring-offset: #14213D;
+  --glass-highlight: rgba(244, 237, 237, 0.10);
 
-  /* Neutral subtle shadow in dark mode */
-  --shadow-2xs: 0 1px 2px rgba(0, 0, 0, 0.25);
-  --shadow-xs: 0 2px 6px -1px rgba(0, 0, 0, 0.35);
-  --shadow-card: 0 2px 10px -2px rgba(0, 0, 0, 0.35);
-  --shadow-card-hover: 0 8px 24px -4px rgba(0, 0, 0, 0.55);
-  --shadow-subtle: 0 12px 32px -4px rgba(0, 0, 0, 0.6);
+  /* Deep Navy glass elevation */
+  --shadow-2xs: 0 1px 3px rgba(5, 10, 22, 0.35);
+  --shadow-xs: 0 2px 8px -2px rgba(5, 10, 22, 0.45), inset 0 1px 0 var(--glass-highlight);
+  --shadow-card: 0 6px 20px -4px rgba(5, 10, 22, 0.48), inset 0 1px 0 var(--glass-highlight);
+  --shadow-card-hover: 0 12px 28px -6px rgba(5, 10, 22, 0.65), 0 0 0 1px rgba(255, 107, 91, 0.22), inset 0 1px 0 var(--glass-highlight);
+  --shadow-subtle: 0 18px 44px -8px rgba(4, 8, 18, 0.72), inset 0 1px 0 var(--glass-highlight);
 }
 
 @layer base {
@@ -133,6 +135,12 @@
   ::-webkit-scrollbar-thumb:hover {
     background: var(--text-secondary);
   }
+}
+
+/* Frosted Glassmorphism utility applied automatically to surfaces */
+.bg-surface {
+  backdrop-filter: blur(14px) saturate(135%);
+  -webkit-backdrop-filter: blur(14px) saturate(135%);
 }
 
 /* Custom subtle shadow tokens */

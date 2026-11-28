@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { ArrowRight, Sun, Moon, Sparkles, Zap, MessageSquare, ShieldCheck } from 'lucide-react';
 import { useStore, applyThemeToDocument } from '../store/useStore';
 
-const BRAND_COLORS = ['#23f0c7', '#ef767a', '#7d7abc', '#6457a6', '#ffe347'];
+const BRAND_COLORS = ['#14213D', '#FF6B5B', '#F4EDED', '#2A4073', '#FF968A'];
 
 interface Orb {
   x: number;
@@ -166,7 +166,7 @@ export const HomePage: React.FC = () => {
           if (dist < 135) {
             ctx.save();
             ctx.globalAlpha = ((135 - dist) / 135) * 0.16;
-            ctx.strokeStyle = '#7d7abc';
+            ctx.strokeStyle = '#14213D';
             ctx.lineWidth = 1;
             ctx.beginPath();
             ctx.moveTo(orbs[i].x, orbs[i].y);
@@ -258,7 +258,7 @@ export const HomePage: React.FC = () => {
         ctx.globalAlpha = ratio * 0.28;
         ctx.beginPath();
         ctx.arc(t.x, t.y, t.r * ratio * 0.85, 0, Math.PI * 2);
-        ctx.fillStyle = '#23f0c7';
+        ctx.fillStyle = '#FF6B5B';
         ctx.fill();
         ctx.restore();
       }
@@ -268,13 +268,13 @@ export const HomePage: React.FC = () => {
       ctx.translate(roller.x, roller.y);
       ctx.rotate(roller.angle);
 
-      ctx.shadowColor = '#23f0c7';
+      ctx.shadowColor = '#FF6B5B';
       ctx.shadowBlur = 20;
 
       const grad = ctx.createRadialGradient(-5, -5, 2, 0, 0, roller.r);
-      grad.addColorStop(0, '#23f0c7');
-      grad.addColorStop(0.65, '#6457a6');
-      grad.addColorStop(1, '#4F4590');
+      grad.addColorStop(0, '#FF6B5B');
+      grad.addColorStop(0.65, '#14213D');
+      grad.addColorStop(1, '#0E172C');
 
       ctx.beginPath();
       ctx.arc(0, 0, roller.r, 0, Math.PI * 2);
@@ -284,7 +284,7 @@ export const HomePage: React.FC = () => {
       ctx.shadowBlur = 0;
       ctx.beginPath();
       ctx.arc(roller.r * 0.45, 0, 3.8, 0, Math.PI * 2);
-      ctx.fillStyle = '#ffe347';
+      ctx.fillStyle = '#F4EDED';
       ctx.fill();
 
       ctx.restore();
@@ -317,12 +317,12 @@ export const HomePage: React.FC = () => {
         </svg>
 
         <div
-          className="absolute -top-28 -left-28 w-96 h-96 rounded-full blur-3xl opacity-25 dark:opacity-20"
-          style={{ background: 'radial-gradient(circle, #6457a6 0%, transparent 70%)' }}
+          className="absolute -top-28 -left-28 w-96 h-96 rounded-full blur-3xl opacity-25 dark:opacity-35"
+          style={{ background: 'radial-gradient(circle, #14213D 0%, transparent 70%)' }}
         />
         <div
-          className="absolute -bottom-24 -right-24 w-[28rem] h-[28rem] rounded-full blur-3xl opacity-25 dark:opacity-15"
-          style={{ background: 'radial-gradient(circle, #23f0c7 0%, transparent 70%)' }}
+          className="absolute -bottom-24 -right-24 w-[28rem] h-[28rem] rounded-full blur-3xl opacity-25 dark:opacity-20"
+          style={{ background: 'radial-gradient(circle, #FF6B5B 0%, transparent 70%)' }}
         />
       </div>
 
@@ -364,16 +364,16 @@ export const HomePage: React.FC = () => {
             <svg width="72" height="72" viewBox="0 0 72 72" fill="none" xmlns="http://www.w3.org/2000/svg" className="drop-shadow-sm">
               <defs>
                 <linearGradient id="crestGrad" x1="0" y1="0" x2="72" y2="72" gradientUnits="userSpaceOnUse">
-                  <stop offset="0%" stopColor="#6457a6" />
-                  <stop offset="65%" stopColor="#7d7abc" />
-                  <stop offset="100%" stopColor="#23f0c7" />
+                  <stop offset="0%" stopColor="#14213D" />
+                  <stop offset="65%" stopColor="#263B6B" />
+                  <stop offset="100%" stopColor="#FF6B5B" />
                 </linearGradient>
               </defs>
               <rect x="6" y="6" width="60" height="60" rx="18" fill="url(#crestGrad)" />
-              <circle cx="56" cy="16" r="5" fill="#ffe347" />
+              <circle cx="56" cy="16" r="5" fill="#F4EDED" />
               <path
                 d="M27 25H44M27 32H44M36 25C39.5 25 42 27.2 42 30.2C42 33.4 39.2 35.8 34.5 35.8H29L41.5 48"
-                stroke="#FFFFFF"
+                stroke="#F4EDED"
                 strokeWidth="3.2"
                 strokeLinecap="round"
                 strokeLinejoin="round"

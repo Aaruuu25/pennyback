@@ -225,9 +225,9 @@ export const TodayView: React.FC = () => {
             {/* Custom SVG Quick-Guide Graphic */}
             <div className="hidden sm:flex flex-shrink-0 w-11 h-11 rounded-card bg-surface border border-primary/20 items-center justify-center shadow-2xs">
               <svg width="26" height="26" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <circle cx="14" cy="14" r="11" fill="#6457a6" fillOpacity="0.14" />
-                <path d="M9.5 14.5L12.5 17.5L19 10.5" stroke="#6457a6" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
-                <circle cx="22" cy="6" r="2.5" fill="#23f0c7" />
+                <circle cx="14" cy="14" r="11" fill="#14213D" fillOpacity="0.12" />
+                <path d="M9.5 14.5L12.5 17.5L19 10.5" stroke="#14213D" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+                <circle cx="22" cy="6" r="2.5" fill="#FF6B5B" />
               </svg>
             </div>
             <div className="text-xs sm:text-sm">
@@ -427,11 +427,11 @@ export const TodayView: React.FC = () => {
           <div className="text-center py-12 px-6 bg-surface border border-border rounded-card shadow-card">
             <div className="relative w-20 h-20 mx-auto mb-4 flex items-center justify-center">
               <svg width="80" height="80" viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <circle cx="40" cy="40" r="36" fill="#23f0c7" fillOpacity="0.14" />
-                <circle cx="40" cy="40" r="26" fill="#6457a6" fillOpacity="0.14" />
-                <circle cx="64" cy="18" r="4" fill="#ffe347" />
-                <circle cx="16" cy="24" r="3" fill="#7d7abc" />
-                <circle cx="62" cy="60" r="2.5" fill="#23f0c7" />
+                <circle cx="40" cy="40" r="36" fill="#FF6B5B" fillOpacity="0.14" />
+                <circle cx="40" cy="40" r="26" fill="#14213D" fillOpacity="0.12" />
+                <circle cx="64" cy="18" r="4" fill="#FF6B5B" />
+                <circle cx="16" cy="24" r="3" fill="#14213D" />
+                <circle cx="62" cy="60" r="2.5" fill="#FF6B5B" />
               </svg>
               <ShieldCheck className="w-8 h-8 text-success-text absolute" />
             </div>
