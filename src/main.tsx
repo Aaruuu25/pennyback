@@ -3,20 +3,10 @@ import { createRoot } from 'react-dom/client'
 import './index.css'
 import App from './App'
 
-// Always start at the top on page refresh, and land on /today when reloading
+// Always start at the top on page refresh without hijacking the current route
 if (typeof window !== 'undefined') {
   if ('scrollRestoration' in window.history) {
     window.history.scrollRestoration = 'manual'
-  }
-  const navEntry = window.performance?.getEntriesByType?.('navigation')?.[0] as
-    | PerformanceNavigationTiming
-    | undefined
-  const isReload =
-    navEntry?.type === 'reload' ||
-    (window.performance as unknown as { navigation?: { type?: number } })?.navigation?.type === 1
-
-  if (isReload && window.location.pathname !== '/today') {
-    window.history.replaceState(null, '', '/today')
   }
   window.scrollTo(0, 0)
 
