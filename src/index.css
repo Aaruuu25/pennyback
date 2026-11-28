@@ -147,34 +147,36 @@
   -webkit-backdrop-filter: blur(20px) saturate(165%);
 }
 
-/* Eye-friendly high-contrast frosted glass for all pop-up modals & dialogs */
+/* Balanced Liquid Glassmorphism for all pop-up modals & dialogs */
 [role="dialog"] {
-  background-color: rgba(9, 11, 16, 0.52) !important;
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
+  background-color: rgba(9, 11, 16, 0.42) !important;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
 }
 .dark [role="dialog"] {
-  background-color: rgba(4, 6, 12, 0.78) !important;
+  background-color: rgba(4, 6, 12, 0.60) !important;
 }
 [role="dialog"] > .bg-surface {
-  background-color: rgba(255, 255, 255, 0.95) !important;
-  backdrop-filter: blur(28px) saturate(180%);
-  -webkit-backdrop-filter: blur(28px) saturate(180%);
-  border-color: rgba(15, 23, 42, 0.16);
+  background-color: rgba(255, 255, 255, 0.80) !important;
+  backdrop-filter: blur(26px) saturate(180%);
+  -webkit-backdrop-filter: blur(26px) saturate(180%);
+  border-color: rgba(255, 255, 255, 0.55);
+  box-shadow: 0 24px 56px -12px rgba(11, 15, 25, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.85);
 }
 .dark [role="dialog"] > .bg-surface {
-  background-color: rgba(16, 20, 32, 0.94) !important;
+  background-color: rgba(18, 22, 35, 0.78) !important;
   border-color: rgba(255, 255, 255, 0.16);
+  box-shadow: 0 24px 60px -12px rgba(0, 0, 0, 0.78), inset 0 1px 0 rgba(255, 255, 255, 0.22);
 }
 [role="dialog"] input:not([type="range"]):not([type="checkbox"]),
 [role="dialog"] select,
 [role="dialog"] textarea {
-  background-color: rgba(243, 245, 249, 0.92);
+  background-color: rgba(255, 255, 255, 0.62);
 }
 .dark [role="dialog"] input:not([type="range"]):not([type="checkbox"]),
 .dark [role="dialog"] select,
 .dark [role="dialog"] textarea {
-  background-color: rgba(9, 11, 16, 0.85);
+  background-color: rgba(9, 12, 20, 0.58);
 }
 
 /* Custom subtle shadow tokens */
