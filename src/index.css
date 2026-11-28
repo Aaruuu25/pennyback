@@ -147,26 +147,26 @@
   -webkit-backdrop-filter: blur(20px) saturate(165%);
 }
 
-/* Balanced Liquid Glassmorphism for all pop-up modals & dialogs */
+/* Clean, airy Liquid Glassmorphism for all pop-up modals & dialogs (no black halo/scrim) */
 [role="dialog"] {
-  background-color: rgba(15, 23, 42, 0.24) !important;
+  background-color: rgba(243, 245, 249, 0.14) !important;
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
 }
 .dark [role="dialog"] {
-  background-color: rgba(10, 14, 26, 0.36) !important;
+  background-color: rgba(9, 11, 16, 0.16) !important;
 }
 [role="dialog"] > .bg-surface {
   background-color: rgba(255, 255, 255, 0.84) !important;
-  backdrop-filter: blur(26px) saturate(180%);
-  -webkit-backdrop-filter: blur(26px) saturate(180%);
-  border-color: rgba(255, 255, 255, 0.65);
-  box-shadow: 0 20px 44px -12px rgba(29, 78, 216, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  backdrop-filter: blur(28px) saturate(185%);
+  -webkit-backdrop-filter: blur(28px) saturate(185%);
+  border-color: rgba(255, 255, 255, 0.75) !important;
+  box-shadow: 0 12px 36px -8px rgba(29, 78, 216, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.95) !important;
 }
 .dark [role="dialog"] > .bg-surface {
-  background-color: rgba(20, 26, 42, 0.82) !important;
-  border-color: rgba(255, 255, 255, 0.18);
-  box-shadow: 0 20px 48px -12px rgba(37, 99, 235, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  background-color: rgba(20, 26, 44, 0.80) !important;
+  border-color: rgba(255, 255, 255, 0.20) !important;
+  box-shadow: 0 14px 40px -8px rgba(37, 99, 235, 0.20), inset 0 1px 0 rgba(255, 255, 255, 0.25) !important;
 }
 [role="dialog"] input:not([type="range"]):not([type="checkbox"]),
 [role="dialog"] select,

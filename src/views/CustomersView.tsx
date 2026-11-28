@@ -242,9 +242,9 @@ export const CustomersView: React.FC = () => {
           onMouseDown={(e) => {
             if (e.target === e.currentTarget) setIsNewCustModalOpen(false);
           }}
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-text-primary/50 backdrop-blur-xs animate-in fade-in"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 animate-backdrop"
         >
-          <div className="bg-surface border border-border rounded-card w-full max-w-md p-6 shadow-subtle">
+          <div className="bg-surface border border-border rounded-card w-full max-w-md p-6 shadow-subtle animate-in fade-in">
             <div className="flex items-center justify-between pb-3 border-b border-border mb-4">
               <h2 className="text-base font-bold text-text-primary">Add new customer</h2>
               <button

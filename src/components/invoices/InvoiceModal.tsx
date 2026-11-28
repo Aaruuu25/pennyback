@@ -122,9 +122,9 @@ export const InvoiceModal: React.FC<Props> = ({ isOpen, onClose, invoiceToEdit }
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-text-primary/50 backdrop-blur-xs overflow-y-auto animate-in fade-in"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 overflow-y-auto animate-backdrop"
     >
-      <div className="bg-surface border border-border rounded-card w-full max-w-lg p-6 shadow-subtle my-8 max-h-[90vh] overflow-y-auto">
+      <div className="bg-surface border border-border rounded-card w-full max-w-lg p-6 shadow-subtle my-8 max-h-[90vh] overflow-y-auto animate-in fade-in">
         <div className="flex items-center justify-between pb-3 border-b border-border mb-4">
           <div className="flex items-center gap-2">
             <Receipt className="w-5 h-5 text-primary" />
