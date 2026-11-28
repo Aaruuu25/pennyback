@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { ArrowRight, Sun, Moon, Sparkles, Zap, MessageSquare, ShieldCheck, ChevronDown } from 'lucide-react';
 import { useStore, applyThemeToDocument } from '../store/useStore';
 import { CorridorAisle } from '../components/CorridorAisle';
+import { CorridorStoryBeats } from '../components/CorridorStoryBeats';
 
 const BRAND_COLORS = ['#2563EB', '#2DD4BF', '#F59E0B', '#FB7185', '#60A5FA'];
 const SNAP_RADIUS = 44;
@@ -708,6 +709,9 @@ export const HomePage: React.FC = () => {
       {/* Act 2: "Scroll to Walk" 3D Perspective Liquid Glass Aisle */}
       <CorridorAisle activeStation={activeStation} />
 
+      {/* Act 3: Kinetic Typography Story Beats & End-of-Aisle Portal */}
+      <CorridorStoryBeats activeStation={activeStation} />
+
       {/* Minimal Top Bar */}
       <header className="relative z-10 flex items-center justify-between px-5 sm:px-8 py-5">
         <div className="flex items-center gap-2.5">
@@ -717,7 +721,14 @@ export const HomePage: React.FC = () => {
           <span className="font-bold text-lg tracking-tight text-text-primary">PennyBack</span>
         </div>
 
-        <div className="flex items-center">
+        <div className="flex items-center gap-2">
+          <Link
+            to="/today"
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-btn bg-surface/80 backdrop-blur-md border border-border text-xs font-semibold text-text-secondary hover:text-text-primary hover:bg-surface shadow-2xs transition-all focus-ring"
+          >
+            <span>Skip to App</span>
+            <ArrowRight className="w-3.5 h-3.5" />
+          </Link>
           <button
             type="button"
             onClick={toggleTheme}
