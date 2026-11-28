@@ -1,28 +1,39 @@
-import React from 'react';
-import { FileText, MessageSquare, TrendingUp, ShieldCheck, IndianRupee, CheckCircle2, Clock, Sparkles } from 'lucide-react';
+import React, { useMemo } from 'react';
+import {
+  FileText,
+  MessageSquare,
+  TrendingUp,
+  ShieldCheck,
+  IndianRupee,
+  CheckCircle2,
+  Clock,
+  Sparkles,
+} from 'lucide-react';
+import { useStore } from '../store/useStore';
+import {
+  formatINR,
+  getOutstanding,
+  getInvoiceStatus,
+  getTopOverdueCustomers,
+} from '../lib/business-logic';
 
 interface CorridorAisleProps {
   activeStation: number;
 }
 
+interface ShelfCardData {
+  tag: string;
+  title: string;
+  metric: string;
+  sub: string;
+  accent: 'primary' | 'info' | 'attention' | 'danger';
+  icon: React.ReactNode;
+}
+
 interface ShelfBay {
   z: number;
-  left: {
-    tag: string;
-    title: string;
-    metric: string;
-    sub: string;
-    accent: 'primary' | 'info' | 'attention' | 'danger';
-    icon: React.ReactNode;
-  };
-  right: {
-    tag: string;
-    title: string;
-    metric: string;
-    sub: string;
-    accent: 'primary' | 'info' | 'attention' | 'danger';
-    icon: React.ReactNode;
-  };
+  left: ShelfCardData;
+  right: ShelfCardData;
 }
 
 const ACCENT_STYLES = {
@@ -52,90 +63,175 @@ const ACCENT_STYLES = {
   },
 };
 
-const SHELF_BAYS: ShelfBay[] = [
-  {
-    z: -560,
-    left: {
-      tag: 'Smart Invoicing',
-      title: 'INV-1042 • Sharma Traders',
-      metric: '₹48,500',
-      sub: 'Due Today • Auto-GST',
-      accent: 'primary',
-      icon: <FileText className="w-4 h-4" />,
-    },
-    right: {
-      tag: 'Daily Queue',
-      title: 'Morning Priority List',
-      metric: '12 Calls',
-      sub: '₹2.4L Total Receivable',
-      accent: 'info',
-      icon: <IndianRupee className="w-4 h-4" />,
-    },
-  },
-  {
-    z: -1160,
-    left: {
-      tag: '1-Tap WhatsApp',
-      title: 'Polite Payment Nudge',
-      metric: '94% Read',
-      sub: 'Sent in 1 click • Zero awkwardness',
-      accent: 'info',
-      icon: <MessageSquare className="w-4 h-4" />,
-    },
-    right: {
-      tag: 'Promise Tracker',
-      title: 'Committed Settlements',
-      metric: '4 Today',
-      sub: 'Auto-reminds at 5:00 PM',
-      accent: 'attention',
-      icon: <Clock className="w-4 h-4" />,
-    },
-  },
-  {
-    z: -1760,
-    left: {
-      tag: 'Live Cashflow',
-      title: 'Weekly Recovery Pulse',
-      metric: '+₹1,82,000',
-      sub: 'Collected 3.2 days faster',
-      accent: 'primary',
-      icon: <TrendingUp className="w-4 h-4" />,
-    },
-    right: {
-      tag: 'Overdue Shield',
-      title: 'Risk & Aging Radar',
-      metric: '3 Flagged',
-      sub: 'Sorted by urgency',
-      accent: 'danger',
-      icon: <ShieldCheck className="w-4 h-4" />,
-    },
-  },
-  {
-    z: -2360,
-    left: {
-      tag: 'Offline-Ready',
-      title: 'Instant Local Sync',
-      metric: '100% Safe',
-      sub: 'Works even on weak signal',
-      accent: 'info',
-      icon: <CheckCircle2 className="w-4 h-4" />,
-    },
-    right: {
-      tag: 'PennyBack Flow',
-      title: '2-Minute Daily Routine',
-      metric: 'All Clear',
-      sub: 'Step into your dashboard',
-      accent: 'attention',
-      icon: <Sparkles className="w-4 h-4" />,
-    },
-  },
-];
+const STATUS_LABEL: Record<string, string> = {
+  overdue: 'Overdue',
+  due_today: 'Due Today',
+  due_soon: 'Due Soon',
+  partially_paid: 'Partially Paid',
+  not_due: 'Scheduled',
+  paid: 'Paid',
+};
 
 /**
  * 3D Perspective Liquid Glass Corridor ("Scroll to Walk" Act 2).
+ * Displays the user's live PennyBack stats from useStore along 4 depth-staged aisle bays.
  * Driven at 60fps via CSS variables `--walk-z`, `--look-x`, `--look-y` on its parent container.
  */
 export const CorridorAisle: React.FC<CorridorAisleProps> = ({ activeStation }) => {
+  const customers = useStore((s) => s.customers);
+  const invoices = useStore((s) => s.invoices);
+  const promises = useStore((s) => s.promises);
+  const activities = useStore((s) => s.activities);
+  const doneTodayIds = useStore((s) => s.doneTodayIds);
+  const settings = useStore((s) => s.settings);
+
+  const shelfBays = useMemo<ShelfBay[]>(() => {
+    const customerMap = new Map(customers.map((c) => [c.id, c]));
+
+    let totalBilled = 0;
+    let totalCollected = 0;
+    let totalOutstanding = 0;
+    let unpaidCount = 0;
+    let paidCount = 0;
+    let overdueCount = 0;
+    let overdueAmount = 0;
+    let dueTodayCount = 0;
+
+    let spotlightInvoice = invoices[0];
+    let spotlightOutstanding = spotlightInvoice ? getOutstanding(spotlightInvoice) : 0;
+
+    for (const inv of invoices) {
+      const out = getOutstanding(inv);
+      const status = getInvoiceStatus(inv);
+      totalBilled += inv.amount;
+      totalCollected += inv.amountPaid || 0;
+      totalOutstanding += out;
+
+      if (out > 0) {
+        unpaidCount += 1;
+        if (out > spotlightOutstanding) {
+          spotlightOutstanding = out;
+          spotlightInvoice = inv;
+        }
+      } else {
+        paidCount += 1;
+      }
+
+      if (status === 'overdue') {
+        overdueCount += 1;
+        overdueAmount += out;
+      } else if (status === 'due_today') {
+        dueTodayCount += 1;
+      }
+    }
+
+    const spotlightCustomer = spotlightInvoice
+      ? customerMap.get(spotlightInvoice.customerId)?.name || 'Customer'
+      : null;
+    const spotlightStatus = spotlightInvoice ? getInvoiceStatus(spotlightInvoice) : 'not_due';
+
+    const reminderCount = activities.filter((a) => a.type === 'reminder').length;
+    const pendingPromises = promises.filter((p) => p.outcome === 'pending');
+    const keptPromises = promises.filter((p) => p.outcome === 'kept').length;
+    const pendingPromiseAmount = pendingPromises.reduce((sum, p) => sum + p.amount, 0);
+
+    const topOverdue = getTopOverdueCustomers(customers, invoices)[0];
+    const collectionRate = totalBilled > 0 ? Math.round((totalCollected / totalBilled) * 100) : 100;
+
+    return [
+      {
+        z: -560,
+        left: {
+          tag: 'Top Invoice',
+          title: spotlightInvoice
+            ? `${spotlightInvoice.number} • ${spotlightCustomer}`
+            : 'No Invoices Yet',
+          metric: spotlightInvoice
+            ? formatINR(spotlightOutstanding > 0 ? spotlightOutstanding : spotlightInvoice.amount)
+            : '₹0',
+          sub: spotlightInvoice
+            ? `${STATUS_LABEL[spotlightStatus] || 'Active'} • Due ${spotlightInvoice.dueDate}`
+            : 'Create your first invoice inside',
+          accent: spotlightStatus === 'overdue' ? 'danger' : 'primary',
+          icon: <FileText className="w-4 h-4" />,
+        },
+        right: {
+          tag: 'Total Receivable',
+          title: `${customers.length} Customer${customers.length === 1 ? '' : 's'} Tracked`,
+          metric: formatINR(totalOutstanding),
+          sub: `${unpaidCount} open invoice${unpaidCount === 1 ? '' : 's'} • ${dueTodayCount} due today`,
+          accent: 'info',
+          icon: <IndianRupee className="w-4 h-4" />,
+        },
+      },
+      {
+        z: -1160,
+        left: {
+          tag: 'Follow-Ups',
+          title: `${activities.length} Logged Activit${activities.length === 1 ? 'y' : 'ies'}`,
+          metric: `${reminderCount} Sent`,
+          sub: `${doneTodayIds.length} cleared in Today's Queue`,
+          accent: 'info',
+          icon: <MessageSquare className="w-4 h-4" />,
+        },
+        right: {
+          tag: 'Promise Tracker',
+          title: `${keptPromises} Promise${keptPromises === 1 ? '' : 's'} Kept`,
+          metric: `${pendingPromises.length} Pending`,
+          sub:
+            pendingPromises.length > 0
+              ? `${formatINR(pendingPromiseAmount)} committed`
+              : 'No pending payment promises',
+          accent: 'attention',
+          icon: <Clock className="w-4 h-4" />,
+        },
+      },
+      {
+        z: -1760,
+        left: {
+          tag: 'Collected',
+          title: `Of ${formatINR(totalBilled)} Total Billed`,
+          metric: formatINR(totalCollected),
+          sub: `${paidCount} of ${invoices.length} invoice${invoices.length === 1 ? '' : 's'} settled`,
+          accent: 'primary',
+          icon: <TrendingUp className="w-4 h-4" />,
+        },
+        right: {
+          tag: 'Overdue Radar',
+          title: topOverdue
+            ? `Top: ${topOverdue.customer.name}`
+            : 'All Accounts On Time',
+          metric: formatINR(overdueAmount),
+          sub:
+            overdueCount > 0
+              ? `${overdueCount} overdue invoice${overdueCount === 1 ? '' : 's'} need attention`
+              : 'Zero overdue invoices right now',
+          accent: overdueCount > 0 ? 'danger' : 'info',
+          icon: <ShieldCheck className="w-4 h-4" />,
+        },
+      },
+      {
+        z: -2360,
+        left: {
+          tag: 'Workspace',
+          title: settings.businessName || 'PennyBack Workspace',
+          metric: `${collectionRate}% Collected`,
+          sub: `${settings.paymentTermsDays}-day default payment terms`,
+          accent: 'info',
+          icon: <CheckCircle2 className="w-4 h-4" />,
+        },
+        right: {
+          tag: 'Daily Flow',
+          title: unpaidCount > 0 ? 'Ready to Collect' : 'All Caught Up',
+          metric: unpaidCount > 0 ? `${unpaidCount} To Review` : 'All Clear',
+          sub: 'Step into Today to act in 2 mins',
+          accent: 'attention',
+          icon: <Sparkles className="w-4 h-4" />,
+        },
+      },
+    ];
+  }, [customers, invoices, promises, activities, doneTodayIds, settings]);
+
   return (
     <div
       aria-hidden="true"
@@ -194,7 +290,7 @@ export const CorridorAisle: React.FC<CorridorAisleProps> = ({ activeStation }) =
         </div>
 
         {/* Depth-Staged Liquid Glass Shelf Bays */}
-        {SHELF_BAYS.map((bay, idx) => {
+        {shelfBays.map((bay, idx) => {
           const stationIndex = idx + 1;
           const isFocused = activeStation === stationIndex;
           const leftStyle = ACCENT_STYLES[bay.left.accent];
