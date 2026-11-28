@@ -55,7 +55,8 @@ export const SummaryStrip: React.FC = () => {
       <button
         type="button"
         onClick={() => handleCardClick('unpaid')}
-        className="text-left bg-surface border border-border rounded-card p-4 hover:border-primary/60 hover:-translate-y-0.5 hover:shadow-card-hover transition-all shadow-card group tap-target focus-ring flex flex-col justify-between"
+        style={{ animationDelay: '0ms' }}
+        className="text-left bg-surface border border-border rounded-card p-4 hover:border-primary/60 hover:-translate-y-1 hover:shadow-card-hover transition-all duration-300 shadow-card group tap-target focus-ring flex flex-col justify-between animate-glide-in"
       >
         <div>
           <div className="flex items-center justify-between text-xs text-text-secondary mb-1.5">
@@ -79,7 +80,8 @@ export const SummaryStrip: React.FC = () => {
       <button
         type="button"
         onClick={() => handleCardClick('overdue')}
-        className="text-left bg-surface border border-border rounded-card p-4 hover:border-danger/60 hover:-translate-y-0.5 hover:shadow-card-hover transition-all shadow-card group tap-target focus-ring flex flex-col justify-between"
+        style={{ animationDelay: '60ms' }}
+        className="text-left bg-surface border border-border rounded-card p-4 hover:border-danger/60 hover:-translate-y-1 hover:shadow-card-hover transition-all duration-300 shadow-card group tap-target focus-ring flex flex-col justify-between animate-glide-in"
       >
         <div>
           <div className="flex items-center justify-between text-xs text-danger-text mb-1.5">
@@ -103,7 +105,8 @@ export const SummaryStrip: React.FC = () => {
       <button
         type="button"
         onClick={() => handleCardClick('due_this_week')}
-        className="text-left bg-surface border border-border rounded-card p-4 hover:border-info/60 hover:-translate-y-0.5 hover:shadow-card-hover transition-all shadow-card group tap-target focus-ring flex flex-col justify-between"
+        style={{ animationDelay: '120ms' }}
+        className="text-left bg-surface border border-border rounded-card p-4 hover:border-info/60 hover:-translate-y-1 hover:shadow-card-hover transition-all duration-300 shadow-card group tap-target focus-ring flex flex-col justify-between animate-glide-in"
       >
         <div>
           <div className="flex items-center justify-between text-xs text-text-secondary mb-1.5">
@@ -127,7 +130,8 @@ export const SummaryStrip: React.FC = () => {
       <button
         type="button"
         onClick={() => handleCardClick('missed')}
-        className="text-left bg-surface border border-border rounded-card p-4 hover:border-attention/60 hover:-translate-y-0.5 hover:shadow-card-hover transition-all shadow-card group tap-target focus-ring flex flex-col justify-between"
+        style={{ animationDelay: '180ms' }}
+        className="text-left bg-surface border border-border rounded-card p-4 hover:border-attention/60 hover:-translate-y-1 hover:shadow-card-hover transition-all duration-300 shadow-card group tap-target focus-ring flex flex-col justify-between animate-glide-in"
       >
         <div>
           <div className="flex items-center justify-between text-xs text-text-secondary mb-1.5">

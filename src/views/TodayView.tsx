@@ -391,35 +391,40 @@ export const TodayView: React.FC = () => {
         {displayedQueue.length > 0 ? (
           <div className="space-y-3 pt-1">
             {displayedQueue.map(({ item, groupedInvoices, groupedTotal }, index) => (
-              <FollowUpCard
+              <div
                 key={groupByCustomer ? item.customer.id : item.invoice.id}
-                item={item}
-                groupedCount={groupedInvoices.length}
-                groupedTotalAmount={groupedTotal}
-                isFocused={focusedIndex === index}
-                onFocus={() => setFocusedIndex(index)}
-                onCallStarted={() => setPostCallTarget(item)}
-                onDraftReminder={() =>
-                  setReminderTarget({
-                    invoices: groupedInvoices,
-                    customer: item.customer,
-                    promise: groupedInvoices.length === 1 ? item.associatedPromise : undefined,
-                  })
-                }
-                onRecordPromise={() =>
-                  setPromiseTarget({
-                    invoice: item.invoice,
-                    customerId: item.customer.id,
-                  })
-                }
-                onMarkPaid={() => setMarkPaidTarget(item.invoice)}
-                onAddNote={() =>
-                  setNoteTarget({
-                    customer: item.customer,
-                    invoiceId: item.invoice.id,
-                  })
-                }
-              />
+                style={{ animationDelay: `${Math.min(index * 45, 360)}ms` }}
+                className="animate-glide-in"
+              >
+                <FollowUpCard
+                  item={item}
+                  groupedCount={groupedInvoices.length}
+                  groupedTotalAmount={groupedTotal}
+                  isFocused={focusedIndex === index}
+                  onFocus={() => setFocusedIndex(index)}
+                  onCallStarted={() => setPostCallTarget(item)}
+                  onDraftReminder={() =>
+                    setReminderTarget({
+                      invoices: groupedInvoices,
+                      customer: item.customer,
+                      promise: groupedInvoices.length === 1 ? item.associatedPromise : undefined,
+                    })
+                  }
+                  onRecordPromise={() =>
+                    setPromiseTarget({
+                      invoice: item.invoice,
+                      customerId: item.customer.id,
+                    })
+                  }
+                  onMarkPaid={() => setMarkPaidTarget(item.invoice)}
+                  onAddNote={() =>
+                    setNoteTarget({
+                      customer: item.customer,
+                      invoiceId: item.invoice.id,
+                    })
+                  }
+                />
+              </div>
             ))}
           </div>
         ) : (

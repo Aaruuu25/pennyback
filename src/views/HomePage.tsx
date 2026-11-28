@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Sun, Moon, Sparkles, Zap, MessageSquare, ShieldCheck } from 'lucide-react';
 import { useStore, applyThemeToDocument } from '../store/useStore';
@@ -19,8 +19,49 @@ interface Orb {
 
 export const HomePage: React.FC = () => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const cardRef = useRef<HTMLDivElement>(null);
+  const dragOriginRef = useRef<{ x: number; y: number } | null>(null);
   const settings = useStore((s) => s.settings);
   const setTheme = useStore((s) => s.setTheme);
+
+  const [tilt, setTilt] = useState({ rx: 0, ry: 0 });
+  const [crestOffset, setCrestOffset] = useState({ x: 0, y: 0 });
+  const [isDraggingCrest, setIsDraggingCrest] = useState(false);
+
+  const handleCardPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (isDraggingCrest || !cardRef.current) return;
+    const rect = cardRef.current.getBoundingClientRect();
+    const px = (e.clientX - rect.left) / rect.width - 0.5;
+    const py = (e.clientY - rect.top) / rect.height - 0.5;
+    setTilt({ rx: -py * 7, ry: px * 7 });
+  };
+
+  const handleCardPointerLeave = () => {
+    setTilt({ rx: 0, ry: 0 });
+  };
+
+  const handleCrestPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    e.stopPropagation();
+    (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+    dragOriginRef.current = { x: e.clientX - crestOffset.x, y: e.clientY - crestOffset.y };
+    setIsDraggingCrest(true);
+  };
+
+  const handleCrestPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!isDraggingCrest || !dragOriginRef.current) return;
+    e.stopPropagation();
+    const nx = Math.max(-140, Math.min(140, e.clientX - dragOriginRef.current.x));
+    const ny = Math.max(-120, Math.min(120, e.clientY - dragOriginRef.current.y));
+    setCrestOffset({ x: nx, y: ny });
+  };
+
+  const handleCrestPointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!isDraggingCrest) return;
+    e.stopPropagation();
+    setIsDraggingCrest(false);
+    dragOriginRef.current = null;
+    setCrestOffset({ x: 0, y: 0 });
+  };
 
   useEffect(() => {
     applyThemeToDocument(settings.theme || 'system');
@@ -317,15 +358,15 @@ export const HomePage: React.FC = () => {
         </svg>
 
         <div
-          className="absolute -top-28 -left-28 w-[30rem] h-[30rem] rounded-full blur-3xl opacity-25 dark:opacity-35"
+          className="absolute -top-28 -left-28 w-[30rem] h-[30rem] rounded-full blur-3xl opacity-25 dark:opacity-35 animate-aurora-a"
           style={{ background: 'radial-gradient(circle, #2563EB 0%, transparent 70%)' }}
         />
         <div
-          className="absolute -bottom-24 -right-24 w-[32rem] h-[32rem] rounded-full blur-3xl opacity-25 dark:opacity-30"
+          className="absolute -bottom-24 -right-24 w-[32rem] h-[32rem] rounded-full blur-3xl opacity-25 dark:opacity-30 animate-aurora-b"
           style={{ background: 'radial-gradient(circle, #2DD4BF 0%, transparent 70%)' }}
         />
         <div
-          className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[26rem] h-[26rem] rounded-full blur-3xl opacity-15 dark:opacity-20"
+          className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[26rem] h-[26rem] rounded-full blur-3xl opacity-15 dark:opacity-20 animate-aurora-a"
           style={{ background: 'radial-gradient(circle, #F59E0B 0%, transparent 70%)' }}
         />
       </div>
@@ -360,11 +401,36 @@ export const HomePage: React.FC = () => {
         </div>
       </header>
 
-      {/* Simple, Centered Hero Card */}
+      {/* Simple, Centered Interactive 3D Liquid Glass Hero Card */}
       <main className="relative z-10 flex-1 flex items-center justify-center px-4 pb-16">
-        <div className="bg-surface/85 backdrop-blur-lg border border-border/80 rounded-2xl p-8 sm:p-10 max-w-md w-full text-center shadow-subtle animate-in fade-in">
-          {/* Custom SVG Rupee-Sparkle Crest */}
-          <div className="relative w-18 h-18 mx-auto mb-5 flex items-center justify-center animate-bounce-slow">
+        <div
+          ref={cardRef}
+          onPointerMove={handleCardPointerMove}
+          onPointerLeave={handleCardPointerLeave}
+          style={{
+            transform: `perspective(1000px) rotateX(${tilt.rx}deg) rotateY(${tilt.ry}deg)`,
+            transition: tilt.rx === 0 && tilt.ry === 0 ? 'transform 0.45s cubic-bezier(0.22, 1, 0.36, 1)' : 'transform 0.08s ease-out',
+          }}
+          className="bg-surface backdrop-blur-xl border border-border rounded-2xl p-8 sm:p-10 max-w-md w-full text-center shadow-subtle animate-glide-in will-change-transform"
+        >
+          {/* Moveable / Draggable Rupee-Sparkle Crest */}
+          <div
+            onPointerDown={handleCrestPointerDown}
+            onPointerMove={handleCrestPointerMove}
+            onPointerUp={handleCrestPointerUp}
+            onPointerCancel={handleCrestPointerUp}
+            title="Drag me!"
+            style={{
+              transform: `translate3d(${crestOffset.x}px, ${crestOffset.y}px, 0) scale(${isDraggingCrest ? 1.1 : 1})`,
+              transition: isDraggingCrest
+                ? 'none'
+                : 'transform 0.55s cubic-bezier(0.34, 1.56, 0.64, 1)',
+              touchAction: 'none',
+            }}
+            className={`relative w-18 h-18 mx-auto mb-5 flex items-center justify-center z-20 ${
+              isDraggingCrest ? 'cursor-grabbing' : 'cursor-grab animate-bounce-slow'
+            }`}
+          >
             <svg width="72" height="72" viewBox="0 0 72 72" fill="none" xmlns="http://www.w3.org/2000/svg" className="drop-shadow-sm">
               <defs>
                 <linearGradient id="crestGrad" x1="0" y1="0" x2="72" y2="72" gradientUnits="userSpaceOnUse">
@@ -421,7 +487,7 @@ export const HomePage: React.FC = () => {
 
           <p className="mt-5 text-[11px] text-text-secondary/80 flex items-center justify-center gap-1.5">
             <Sparkles className="w-3.5 h-3.5 text-primary" />
-            <span>Move cursor or tap anywhere to play with the orbs</span>
+            <span>Drag the crest, move cursor, or tap anywhere to play</span>
           </p>
         </div>
       </main>
