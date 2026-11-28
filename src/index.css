@@ -147,6 +147,36 @@
   -webkit-backdrop-filter: blur(20px) saturate(165%);
 }
 
+/* Eye-friendly high-contrast frosted glass for all pop-up modals & dialogs */
+[role="dialog"] {
+  background-color: rgba(9, 11, 16, 0.52) !important;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+.dark [role="dialog"] {
+  background-color: rgba(4, 6, 12, 0.78) !important;
+}
+[role="dialog"] > .bg-surface {
+  background-color: rgba(255, 255, 255, 0.95) !important;
+  backdrop-filter: blur(28px) saturate(180%);
+  -webkit-backdrop-filter: blur(28px) saturate(180%);
+  border-color: rgba(15, 23, 42, 0.16);
+}
+.dark [role="dialog"] > .bg-surface {
+  background-color: rgba(16, 20, 32, 0.94) !important;
+  border-color: rgba(255, 255, 255, 0.16);
+}
+[role="dialog"] input:not([type="range"]):not([type="checkbox"]),
+[role="dialog"] select,
+[role="dialog"] textarea {
+  background-color: rgba(243, 245, 249, 0.92);
+}
+.dark [role="dialog"] input:not([type="range"]):not([type="checkbox"]),
+.dark [role="dialog"] select,
+.dark [role="dialog"] textarea {
+  background-color: rgba(9, 11, 16, 0.85);
+}
+
 /* Custom subtle shadow tokens */
 .shadow-2xs {
   box-shadow: var(--shadow-2xs);
