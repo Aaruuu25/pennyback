@@ -149,24 +149,24 @@
 
 /* Balanced Liquid Glassmorphism for all pop-up modals & dialogs */
 [role="dialog"] {
-  background-color: rgba(9, 11, 16, 0.42) !important;
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
+  background-color: rgba(15, 23, 42, 0.24) !important;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
 }
 .dark [role="dialog"] {
-  background-color: rgba(4, 6, 12, 0.60) !important;
+  background-color: rgba(10, 14, 26, 0.36) !important;
 }
 [role="dialog"] > .bg-surface {
-  background-color: rgba(255, 255, 255, 0.80) !important;
+  background-color: rgba(255, 255, 255, 0.84) !important;
   backdrop-filter: blur(26px) saturate(180%);
   -webkit-backdrop-filter: blur(26px) saturate(180%);
-  border-color: rgba(255, 255, 255, 0.55);
-  box-shadow: 0 24px 56px -12px rgba(11, 15, 25, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  border-color: rgba(255, 255, 255, 0.65);
+  box-shadow: 0 20px 44px -12px rgba(29, 78, 216, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.9);
 }
 .dark [role="dialog"] > .bg-surface {
-  background-color: rgba(18, 22, 35, 0.78) !important;
-  border-color: rgba(255, 255, 255, 0.16);
-  box-shadow: 0 24px 60px -12px rgba(0, 0, 0, 0.78), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  background-color: rgba(20, 26, 42, 0.82) !important;
+  border-color: rgba(255, 255, 255, 0.18);
+  box-shadow: 0 20px 48px -12px rgba(37, 99, 235, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.22);
 }
 [role="dialog"] input:not([type="range"]):not([type="checkbox"]),
 [role="dialog"] select,
@@ -233,19 +233,17 @@
   animation: floatSlow 3.6s ease-in-out infinite;
 }
 
-/* Calm, smooth page reveal on load / refresh (no harsh snap) */
+/* Calm, smooth page reveal on load / refresh (does not trap position:fixed modals) */
 @keyframes calmPageReveal {
   from {
     opacity: 0;
-    transform: translateY(5px);
   }
   to {
     opacity: 1;
-    transform: translateY(0);
   }
 }
 .animate-calm-reveal {
-  animation: calmPageReveal 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: calmPageReveal 0.3s ease-out;
 }
 
 /* Staggered card & list glide-in */
