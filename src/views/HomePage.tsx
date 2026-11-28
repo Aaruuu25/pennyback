@@ -1,7 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Sun, Moon, Sparkles, Zap, MessageSquare, ShieldCheck } from 'lucide-react';
+import { ArrowRight, Sun, Moon, Sparkles, Zap, MessageSquare, ShieldCheck, ChevronDown } from 'lucide-react';
 import { useStore, applyThemeToDocument } from '../store/useStore';
+import { CorridorAisle } from '../components/CorridorAisle';
 
 const BRAND_COLORS = ['#2563EB', '#2DD4BF', '#F59E0B', '#FB7185', '#60A5FA'];
 const SNAP_RADIUS = 44;
@@ -21,6 +22,7 @@ interface Orb {
 
 export const HomePage: React.FC = () => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const corridorRef = useRef<HTMLDivElement>(null);
   const cardRef = useRef<HTMLDivElement>(null);
   const socketRef = useRef<HTMLDivElement>(null);
   const crestRef = useRef<HTMLDivElement>(null);
@@ -33,10 +35,27 @@ export const HomePage: React.FC = () => {
   const [crestMode, setCrestMode] = useState<'docked' | 'falling' | 'dragging'>('docked');
   const [isNearSocket, setIsNearSocket] = useState(false);
   const [justSnapped, setJustSnapped] = useState(false);
+  const [activeStation, setActiveStation] = useState(0);
   const [showPreloader, setShowPreloader] = useState(() => {
     if (typeof window === 'undefined') return false;
     return !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   });
+
+  const walkRef = useRef({
+    targetZ: 0,
+    currentZ: 0,
+    lookTargetX: 0,
+    lookTargetY: 0,
+    lookCurrentX: 0,
+    lookCurrentY: 0,
+    touchStartY: 0,
+    lastStation: 0,
+  });
+
+  const jumpToStation = (stationIdx: number) => {
+    const clamped = Math.max(0, Math.min(4, stationIdx));
+    walkRef.current.targetZ = clamped * 600;
+  };
 
   useEffect(() => {
     if (!showPreloader) return;
@@ -514,8 +533,88 @@ export const HomePage: React.FC = () => {
     };
   }, []);
 
+  // 60fps "Scroll to Walk" 3D Corridor Camera & Mouse-Look Parallax
+  useEffect(() => {
+    const MAX_Z = 2400;
+    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let rafId = 0;
+
+    const handleWheel = (e: WheelEvent) => {
+      if (physicsRef.current.mode === 'dragging') return;
+      walkRef.current.targetZ = Math.max(0, Math.min(MAX_Z, walkRef.current.targetZ + e.deltaY * 1.15));
+    };
+
+    const handleTouchStart = (e: TouchEvent) => {
+      if (physicsRef.current.mode === 'dragging') return;
+      walkRef.current.touchStartY = e.touches[0]?.clientY ?? 0;
+    };
+
+    const handleTouchMove = (e: TouchEvent) => {
+      if (physicsRef.current.mode === 'dragging') return;
+      const y = e.touches[0]?.clientY ?? walkRef.current.touchStartY;
+      const deltaY = walkRef.current.touchStartY - y;
+      walkRef.current.touchStartY = y;
+      walkRef.current.targetZ = Math.max(0, Math.min(MAX_Z, walkRef.current.targetZ + deltaY * 2.2));
+    };
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'ArrowDown' || e.key === 'PageDown') {
+        walkRef.current.targetZ = Math.min(MAX_Z, walkRef.current.targetZ + 300);
+      } else if (e.key === 'ArrowUp' || e.key === 'PageUp') {
+        walkRef.current.targetZ = Math.max(0, walkRef.current.targetZ - 300);
+      }
+    };
+
+    const handleLookMove = (e: PointerEvent) => {
+      if (prefersReduced) return;
+      walkRef.current.lookTargetX = (e.clientX / window.innerWidth - 0.5) * 2;
+      walkRef.current.lookTargetY = (e.clientY / window.innerHeight - 0.5) * 2;
+    };
+
+    const tick = () => {
+      const w = walkRef.current;
+      const ease = prefersReduced ? 1 : 0.085;
+      w.currentZ += (w.targetZ - w.currentZ) * ease;
+      w.lookCurrentX += (w.lookTargetX - w.lookCurrentX) * 0.07;
+      w.lookCurrentY += (w.lookTargetY - w.lookCurrentY) * 0.07;
+
+      if (corridorRef.current) {
+        corridorRef.current.style.setProperty('--walk-z', `${w.currentZ.toFixed(1)}px`);
+        corridorRef.current.style.setProperty('--look-x', `${w.lookCurrentX.toFixed(3)}`);
+        corridorRef.current.style.setProperty('--look-y', `${w.lookCurrentY.toFixed(3)}`);
+      }
+
+      const station = Math.max(0, Math.min(4, Math.round(w.currentZ / 600)));
+      if (station !== w.lastStation) {
+        w.lastStation = station;
+        setActiveStation(station);
+      }
+
+      rafId = requestAnimationFrame(tick);
+    };
+
+    window.addEventListener('wheel', handleWheel, { passive: true });
+    window.addEventListener('touchstart', handleTouchStart, { passive: true });
+    window.addEventListener('touchmove', handleTouchMove, { passive: true });
+    window.addEventListener('keydown', handleKeyDown);
+    window.addEventListener('pointermove', handleLookMove, { passive: true });
+    rafId = requestAnimationFrame(tick);
+
+    return () => {
+      cancelAnimationFrame(rafId);
+      window.removeEventListener('wheel', handleWheel);
+      window.removeEventListener('touchstart', handleTouchStart);
+      window.removeEventListener('touchmove', handleTouchMove);
+      window.removeEventListener('keydown', handleKeyDown);
+      window.removeEventListener('pointermove', handleLookMove);
+    };
+  }, []);
+
   return (
-    <div className="relative min-h-screen w-full overflow-hidden bg-background text-text-primary flex flex-col justify-between select-none">
+    <div
+      ref={corridorRef}
+      className="relative min-h-screen w-full overflow-hidden bg-background text-text-primary flex flex-col justify-between select-none"
+    >
       {/* 1.5s Line-Draw PB Preloader */}
       {showPreloader && (
         <div
@@ -606,6 +705,9 @@ export const HomePage: React.FC = () => {
         className="fixed inset-0 pointer-events-none z-0"
       />
 
+      {/* Act 2: "Scroll to Walk" 3D Perspective Liquid Glass Aisle */}
+      <CorridorAisle activeStation={activeStation} />
+
       {/* Minimal Top Bar */}
       <header className="relative z-10 flex items-center justify-between px-5 sm:px-8 py-5">
         <div className="flex items-center gap-2.5">
@@ -629,8 +731,14 @@ export const HomePage: React.FC = () => {
         </div>
       </header>
 
-      {/* Simple, Centered Interactive 3D Liquid Glass Hero Card */}
-      <main className="relative z-20 flex-1 flex items-center justify-center px-4 pb-16">
+      {/* Simple, Centered Interactive 3D Liquid Glass Hero Card (visible at Entrance station 0) */}
+      <main
+        className={`relative z-20 flex-1 flex items-center justify-center px-4 pb-16 transition-all duration-500 ${
+          activeStation === 0
+            ? 'opacity-100 scale-100'
+            : 'opacity-0 scale-95 pointer-events-none'
+        }`}
+      >
         <div
           ref={cardRef}
           onPointerMove={handleCardPointerMove}
@@ -749,9 +857,46 @@ export const HomePage: React.FC = () => {
         </div>
       </main>
 
-      {/* Subtle Bottom Space */}
-      <footer className="relative z-10 text-center pb-5 text-[11px] text-text-secondary/70">
-        Built for Indian B2B Distributors • Offline-ready
+      {/* Corridor Walk Progress Dots & Quick Actions */}
+      <footer className="relative z-20 flex flex-col items-center gap-2.5 pb-5 px-4">
+        <div className="flex items-center gap-2 px-3.5 py-2 rounded-full bg-surface/80 backdrop-blur-xl border border-border shadow-xs">
+          {['Entrance', 'Invoicing', 'WhatsApp', 'Cashflow', 'Ready'].map((label, idx) => {
+            const isActive = activeStation === idx;
+            return (
+              <button
+                key={label}
+                type="button"
+                onClick={() => jumpToStation(idx)}
+                aria-label={`Walk to ${label}`}
+                title={label}
+                className={`h-2.5 rounded-full transition-all duration-300 focus-ring ${
+                  isActive
+                    ? 'w-7 bg-primary shadow-[0_0_10px_rgba(37,99,235,0.5)]'
+                    : 'w-2.5 bg-border hover:bg-text-secondary/60'
+                }`}
+              />
+            );
+          })}
+          {activeStation > 0 && (
+            <Link
+              to="/today"
+              className="ml-2 inline-flex items-center gap-1 px-3 py-1 rounded-full bg-primary text-text-on-primary text-[11px] font-semibold hover:bg-primary-hover transition-colors"
+            >
+              <span>Enter</span>
+              <ArrowRight className="w-3 h-3" />
+            </Link>
+          )}
+        </div>
+        <div className="flex items-center gap-1.5 text-[11px] text-text-secondary/75">
+          <ChevronDown className="w-3.5 h-3.5 animate-bounce" />
+          <span>
+            {activeStation === 0
+              ? 'Scroll or tap dots to walk the 3D aisle'
+              : activeStation === 4
+              ? 'End of aisle • Tap Enter or scroll back'
+              : `Station ${activeStation + 1} of 5 • Keep scrolling`}
+          </span>
+        </div>
       </footer>
     </div>
   );
