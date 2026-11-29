@@ -2,8 +2,9 @@ import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { AlertCircle, CalendarDays, Wallet, ArrowRight, CalendarClock } from 'lucide-react';
 import { useStore } from '../../store/useStore';
-import { formatINR, getOutstanding } from '../../lib/business-logic';
+import { getOutstanding } from '../../lib/business-logic';
 import { getUiLabels } from '../../lib/i18n';
+import { MotionNumber } from '../common/MotionNumber';
 import { startOfDay, parseISO, differenceInCalendarDays, isSameDay } from 'date-fns';
 
 export const SummaryStrip: React.FC = () => {
@@ -56,17 +57,17 @@ export const SummaryStrip: React.FC = () => {
         type="button"
         onClick={() => handleCardClick('unpaid')}
         style={{ animationDelay: '0ms' }}
-        className="text-left bg-surface border border-border rounded-card p-4 hover:border-primary/60 hover:-translate-y-1 hover:shadow-card-hover transition-all duration-300 shadow-card group tap-target focus-ring flex flex-col justify-between animate-glide-in"
+        className="motion-shimmer-card text-left bg-surface border border-border rounded-card p-4 hover:border-primary/60 hover:-translate-y-1 hover:shadow-card-hover transition-all duration-300 shadow-card group tap-target focus-ring flex flex-col justify-between animate-glide-in"
       >
         <div>
           <div className="flex items-center justify-between text-xs text-text-secondary mb-1.5">
             <span className="font-semibold text-text-primary">{t.totalToCollect}</span>
-            <div className="w-8 h-8 rounded-btn bg-primary-soft flex items-center justify-center">
+            <div className="w-8 h-8 rounded-btn bg-primary-soft flex items-center justify-center motion-icon-float">
               <Wallet className="w-4 h-4 text-primary" />
             </div>
           </div>
           <div className="text-2xl font-bold text-text-primary tabular-nums mt-0.5">
-            {formatINR(totalOutstanding)}
+            <MotionNumber value={totalOutstanding} format="inr" />
           </div>
           <p className="text-xs text-text-secondary mt-1">{t.totalToCollectSub}</p>
         </div>
@@ -81,17 +82,17 @@ export const SummaryStrip: React.FC = () => {
         type="button"
         onClick={() => handleCardClick('overdue')}
         style={{ animationDelay: '60ms' }}
-        className="text-left bg-surface border border-border rounded-card p-4 hover:border-danger/60 hover:-translate-y-1 hover:shadow-card-hover transition-all duration-300 shadow-card group tap-target focus-ring flex flex-col justify-between animate-glide-in"
+        className="motion-shimmer-card text-left bg-surface border border-border rounded-card p-4 hover:border-danger/60 hover:-translate-y-1 hover:shadow-card-hover transition-all duration-300 shadow-card group tap-target focus-ring flex flex-col justify-between animate-glide-in"
       >
         <div>
           <div className="flex items-center justify-between text-xs text-danger-text mb-1.5">
             <span className="font-semibold">{t.urgentOverdue}</span>
-            <div className="w-8 h-8 rounded-btn bg-danger-soft flex items-center justify-center">
+            <div className="w-8 h-8 rounded-btn bg-danger-soft flex items-center justify-center motion-icon-float">
               <AlertCircle className="w-4 h-4 text-danger-text" />
             </div>
           </div>
           <div className="text-2xl font-bold text-danger-text tabular-nums mt-0.5">
-            {formatINR(overdueAmount)}
+            <MotionNumber value={overdueAmount} format="inr" />
           </div>
           <p className="text-xs text-text-secondary mt-1">{t.urgentOverdueSub}</p>
         </div>
@@ -106,17 +107,17 @@ export const SummaryStrip: React.FC = () => {
         type="button"
         onClick={() => handleCardClick('due_this_week')}
         style={{ animationDelay: '120ms' }}
-        className="text-left bg-surface border border-border rounded-card p-4 hover:border-info/60 hover:-translate-y-1 hover:shadow-card-hover transition-all duration-300 shadow-card group tap-target focus-ring flex flex-col justify-between animate-glide-in"
+        className="motion-shimmer-card text-left bg-surface border border-border rounded-card p-4 hover:border-info/60 hover:-translate-y-1 hover:shadow-card-hover transition-all duration-300 shadow-card group tap-target focus-ring flex flex-col justify-between animate-glide-in"
       >
         <div>
           <div className="flex items-center justify-between text-xs text-text-secondary mb-1.5">
             <span className="font-semibold text-text-primary">{t.dueThisWeek}</span>
-            <div className="w-8 h-8 rounded-btn bg-info-soft flex items-center justify-center">
+            <div className="w-8 h-8 rounded-btn bg-info-soft flex items-center justify-center motion-icon-float">
               <CalendarDays className="w-4 h-4 text-info-text" />
             </div>
           </div>
           <div className="text-2xl font-bold text-text-primary tabular-nums mt-0.5">
-            {formatINR(dueNext7DaysAmount)}
+            <MotionNumber value={dueNext7DaysAmount} format="inr" />
           </div>
           <p className="text-xs text-text-secondary mt-1">{t.dueThisWeekSub}</p>
         </div>
@@ -131,17 +132,20 @@ export const SummaryStrip: React.FC = () => {
         type="button"
         onClick={() => handleCardClick('missed')}
         style={{ animationDelay: '180ms' }}
-        className="text-left bg-surface border border-border rounded-card p-4 hover:border-attention/60 hover:-translate-y-1 hover:shadow-card-hover transition-all duration-300 shadow-card group tap-target focus-ring flex flex-col justify-between animate-glide-in"
+        className="motion-shimmer-card text-left bg-surface border border-border rounded-card p-4 hover:border-attention/60 hover:-translate-y-1 hover:shadow-card-hover transition-all duration-300 shadow-card group tap-target focus-ring flex flex-col justify-between animate-glide-in"
       >
         <div>
           <div className="flex items-center justify-between text-xs text-text-secondary mb-1.5">
             <span className="font-semibold text-text-primary">{t.promisesToday}</span>
-            <div className="w-8 h-8 rounded-btn bg-attention-soft flex items-center justify-center">
+            <div className="w-8 h-8 rounded-btn bg-attention-soft flex items-center justify-center motion-icon-float">
               <CalendarClock className="w-4 h-4 text-attention-text" />
             </div>
           </div>
           <div className="text-2xl font-bold text-text-primary tabular-nums mt-0.5">
-            {promisesTodayCount} <span className="text-sm font-normal text-text-secondary">({formatINR(promisesTodayAmount)})</span>
+            <MotionNumber value={promisesTodayCount} />{' '}
+            <span className="text-sm font-normal text-text-secondary">
+              (<MotionNumber value={promisesTodayAmount} format="inr" />)
+            </span>
           </div>
           <p className="text-xs text-text-secondary mt-1">{t.promisesTodaySub}</p>
         </div>
