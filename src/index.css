@@ -246,67 +246,6 @@
   animation: calmPageReveal 0.3s ease-out;
 }
 
-/* 1.5s PB Line-Draw Preloader */
-@keyframes pbStrokeDraw {
-  from {
-    stroke-dashoffset: var(--pb-len, 300);
-  }
-  to {
-    stroke-dashoffset: 0;
-  }
-}
-@keyframes pbGlowIn {
-  0%, 55% {
-    opacity: 0;
-    transform: scale(0.92);
-  }
-  100% {
-    opacity: 1;
-    transform: scale(1);
-  }
-}
-@keyframes pbBackdropFadeOut {
-  from {
-    opacity: 1;
-  }
-  to {
-    opacity: 0;
-  }
-}
-@keyframes pbEmblemExit {
-  from {
-    opacity: 1;
-    transform: scale(1);
-    filter: blur(0px);
-  }
-  to {
-    opacity: 0;
-    transform: scale(0.94);
-    filter: blur(6px);
-  }
-}
-.pb-stroke-ring {
-  --pb-len: 290;
-  stroke-dasharray: 290;
-  stroke-dashoffset: 290;
-  animation: pbStrokeDraw 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-}
-.pb-stroke-letter {
-  --pb-len: 190;
-  stroke-dasharray: 190;
-  stroke-dashoffset: 190;
-  animation: pbStrokeDraw 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.2s forwards;
-}
-.pb-preloader-glow {
-  animation: pbGlowIn 1.0s ease-out forwards;
-}
-.pb-preloader-emblem {
-  animation: pbEmblemExit 0.55s cubic-bezier(0.22, 1, 0.36, 1) 1.02s forwards;
-}
-.pb-preloader-overlay {
-  animation: pbBackdropFadeOut 0.62s cubic-bezier(0.22, 1, 0.36, 1) 1.08s forwards;
-}
-
 /* Staggered card & list glide-in */
 @keyframes glideInUp {
   from {
@@ -335,64 +274,6 @@
 }
 .animate-slide-right {
   animation: slideInRight 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-/* System-wide Motion Graphics Utilities */
-@keyframes motionBarGrow {
-  from {
-    transform: scaleX(0);
-    opacity: 0.4;
-  }
-  to {
-    transform: scaleX(1);
-    opacity: 1;
-  }
-}
-.motion-bar-grow {
-  transform-origin: left center;
-  animation: motionBarGrow 0.72s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-@keyframes motionIconFloat {
-  0%, 100% {
-    transform: translateY(0px) scale(1);
-  }
-  50% {
-    transform: translateY(-2.5px) scale(1.04);
-  }
-}
-.group:hover .motion-icon-float {
-  animation: motionIconFloat 1.4s ease-in-out infinite;
-}
-
-@keyframes motionSheenSweep {
-  0% {
-    transform: translateX(-120%) skewX(-18deg);
-  }
-  100% {
-    transform: translateX(220%) skewX(-18deg);
-  }
-}
-.motion-shimmer-card {
-  position: relative;
-  overflow: hidden;
-}
-.motion-shimmer-card::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  width: 45%;
-  background: linear-gradient(
-    90deg,
-    transparent,
-    rgba(255, 255, 255, 0.14),
-    transparent
-  );
-  transform: translateX(-120%) skewX(-18deg);
-  pointer-events: none;
-}
-.motion-shimmer-card:hover::after {
-  animation: motionSheenSweep 0.85s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 /* Drifting iridescent prism aurora blobs */

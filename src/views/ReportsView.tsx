@@ -9,7 +9,6 @@ import {
 import { Download, TrendingUp, AlertTriangle, CheckCircle } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { startOfMonth, isAfter, parseISO } from 'date-fns';
-import { MotionNumber } from '../components/common/MotionNumber';
 
 export const ReportsView: React.FC = () => {
   const invoices = useStore((s) => s.invoices);
@@ -118,52 +117,40 @@ export const ReportsView: React.FC = () => {
 
       {/* KPI Cards Strip */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-        <div
-          style={{ animationDelay: '0ms' }}
-          className="motion-shimmer-card bg-surface border border-border rounded-card p-4 shadow-2xs hover:-translate-y-0.5 hover:shadow-card transition-all duration-300 animate-glide-in group"
-        >
+        <div className="bg-surface border border-border rounded-card p-4 shadow-2xs">
           <div className="flex items-center justify-between text-xs text-text-secondary mb-1">
             <span>Promise honour rate</span>
-            <CheckCircle className="w-4 h-4 text-success-text motion-icon-float" />
+            <CheckCircle className="w-4 h-4 text-success-text" />
           </div>
           <div className="text-2xl font-bold text-text-primary tabular-nums">
-            <MotionNumber value={keptRate} format="percent" />
+            {keptRate}%
           </div>
           <p className="text-[11px] text-text-secondary mt-0.5">
             {keptCount} kept vs {missedCount} broken promises
           </p>
         </div>
 
-        <div
-          style={{ animationDelay: '70ms' }}
-          className="motion-shimmer-card bg-surface border border-border rounded-card p-4 shadow-2xs hover:-translate-y-0.5 hover:shadow-card transition-all duration-300 animate-glide-in group"
-        >
+        <div className="bg-surface border border-border rounded-card p-4 shadow-2xs">
           <div className="flex items-center justify-between text-xs text-text-secondary mb-1">
             <span>Collections realized</span>
-            <TrendingUp className="w-4 h-4 text-primary motion-icon-float" />
+            <TrendingUp className="w-4 h-4 text-primary" />
           </div>
           <div className="text-2xl font-bold text-primary tabular-nums">
-            <MotionNumber value={amountCollectedThisMonth} format="inr" />
+            {formatINR(amountCollectedThisMonth)}
           </div>
           <p className="text-[11px] text-text-secondary mt-0.5">Cumulative payments cleared</p>
         </div>
 
-        <div
-          style={{ animationDelay: '140ms' }}
-          className="motion-shimmer-card bg-surface border border-border rounded-card p-4 shadow-2xs hover:-translate-y-0.5 hover:shadow-card transition-all duration-300 animate-glide-in group"
-        >
+        <div className="bg-surface border border-border rounded-card p-4 shadow-2xs">
           <div className="flex items-center justify-between text-xs text-text-secondary mb-1">
             <span>Critical overdue (60+ days)</span>
-            <AlertTriangle className="w-4 h-4 text-danger-text motion-icon-float" />
+            <AlertTriangle className="w-4 h-4 text-danger-text" />
           </div>
           <div className="text-2xl font-bold text-danger-text tabular-nums">
-            <MotionNumber
-              value={
-                (ageingReport.buckets.find((b) => b.key === '61_90')?.amount || 0) +
+            {formatINR(
+              (ageingReport.buckets.find((b) => b.key === '61_90')?.amount || 0) +
                 (ageingReport.buckets.find((b) => b.key === '90_plus')?.amount || 0)
-              }
-              format="inr"
-            />
+            )}
           </div>
           <p className="text-[11px] text-danger-text/80 mt-0.5">High recovery risk</p>
         </div>
@@ -187,7 +174,7 @@ export const ReportsView: React.FC = () => {
             role="img"
             aria-label="Ageing proportion visual bar"
           >
-            {ageingReport.buckets.map((b, idx) => {
+            {ageingReport.buckets.map((b) => {
               if (b.percentage <= 0) return null;
               const style = bucketStyles[b.key] || { bg: '#7d7abc', text: '#FFFFFF', patternBadge: '•' };
               return (
@@ -197,10 +184,9 @@ export const ReportsView: React.FC = () => {
                     width: `${b.percentage}%`,
                     backgroundColor: style.bg,
                     color: style.text,
-                    animationDelay: `${idx * 65}ms`,
                   }}
                   title={`${b.label}: ${formatINR(b.amount)} (${b.percentage}%)`}
-                  className="h-full motion-bar-grow transition-all hover:opacity-95 flex items-center justify-center font-bold text-[11px] px-1 select-none overflow-hidden"
+                  className="h-full transition-all hover:opacity-95 flex items-center justify-center font-bold text-[11px] px-1 select-none overflow-hidden"
                 >
                   {b.percentage >= 9 && (
                     <span className="truncate">
@@ -289,11 +275,7 @@ export const ReportsView: React.FC = () => {
               const barPercent = Math.round((item.overdueAmount / maxOverdue) * 100);
 
               return (
-                <div
-                  key={item.customer.id}
-                  style={{ animationDelay: `${idx * 60}ms` }}
-                  className="p-3 bg-surface-subtle border border-border rounded-btn hover:border-primary/40 transition-colors animate-glide-in"
-                >
+                <div key={item.customer.id} className="p-3 bg-surface-subtle border border-border rounded-btn">
                   <div className="flex items-center justify-between text-xs mb-1.5">
                     <div className="flex items-center gap-2">
                       <span className="font-mono text-text-secondary font-bold">#{idx + 1}</span>
@@ -308,7 +290,7 @@ export const ReportsView: React.FC = () => {
 
                     <div className="text-right">
                       <span className="font-bold text-danger-text text-sm tabular-nums">
-                        <MotionNumber value={item.overdueAmount} format="inr" />
+                        {formatINR(item.overdueAmount)}
                       </span>
                       <span className="text-[11px] text-text-secondary block">
                         {item.invoiceCount} overdue {item.invoiceCount === 1 ? 'bill' : 'bills'}
@@ -319,8 +301,8 @@ export const ReportsView: React.FC = () => {
                   {/* Relative bar */}
                   <div className="w-full bg-border/40 h-2 rounded-full overflow-hidden">
                     <div
-                      className="bg-danger h-full rounded-full motion-bar-grow"
-                      style={{ width: `${barPercent}%`, animationDelay: `${idx * 80 + 120}ms` }}
+                      className="bg-danger h-full rounded-full transition-all"
+                      style={{ width: `${barPercent}%` }}
                     />
                   </div>
                 </div>
