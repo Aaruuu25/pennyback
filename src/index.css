@@ -246,6 +246,67 @@
   animation: calmPageReveal 0.3s ease-out;
 }
 
+/* 1.5s PB Line-Draw Preloader */
+@keyframes pbStrokeDraw {
+  from {
+    stroke-dashoffset: var(--pb-len, 300);
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes pbGlowIn {
+  0%, 55% {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+@keyframes pbBackdropFadeOut {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+@keyframes pbEmblemExit {
+  from {
+    opacity: 1;
+    transform: scale(1);
+    filter: blur(0px);
+  }
+  to {
+    opacity: 0;
+    transform: scale(0.94);
+    filter: blur(6px);
+  }
+}
+.pb-stroke-ring {
+  --pb-len: 290;
+  stroke-dasharray: 290;
+  stroke-dashoffset: 290;
+  animation: pbStrokeDraw 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+.pb-stroke-letter {
+  --pb-len: 190;
+  stroke-dasharray: 190;
+  stroke-dashoffset: 190;
+  animation: pbStrokeDraw 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.2s forwards;
+}
+.pb-preloader-glow {
+  animation: pbGlowIn 1.0s ease-out forwards;
+}
+.pb-preloader-emblem {
+  animation: pbEmblemExit 0.55s cubic-bezier(0.22, 1, 0.36, 1) 1.02s forwards;
+}
+.pb-preloader-overlay {
+  animation: pbBackdropFadeOut 0.62s cubic-bezier(0.22, 1, 0.36, 1) 1.08s forwards;
+}
+
 /* Staggered card & list glide-in */
 @keyframes glideInUp {
   from {
