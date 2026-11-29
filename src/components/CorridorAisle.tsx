@@ -1,4 +1,5 @@
 import React, { useMemo } from 'react';
+import { useNavigate } from 'react-router-dom';
 import {
   FileText,
   MessageSquare,
@@ -9,7 +10,7 @@ import {
   Clock,
   Sparkles,
 } from 'lucide-react';
-import { useStore } from '../store/useStore';
+import { useStore, InvoiceFilterType } from '../store/useStore';
 import {
   formatINR,
   getOutstanding,
@@ -28,6 +29,8 @@ interface ShelfCardData {
   sub: string;
   accent: 'primary' | 'info' | 'attention' | 'danger';
   icon: React.ReactNode;
+  to: string;
+  invoiceFilter?: InvoiceFilterType;
 }
 
 interface ShelfBay {
@@ -78,12 +81,21 @@ const STATUS_LABEL: Record<string, string> = {
  * Driven at 60fps via CSS variables `--walk-z`, `--look-x`, `--look-y` on its parent container.
  */
 export const CorridorAisle: React.FC<CorridorAisleProps> = ({ activeStation }) => {
+  const navigate = useNavigate();
   const customers = useStore((s) => s.customers);
   const invoices = useStore((s) => s.invoices);
   const promises = useStore((s) => s.promises);
   const activities = useStore((s) => s.activities);
   const doneTodayIds = useStore((s) => s.doneTodayIds);
   const settings = useStore((s) => s.settings);
+  const setInvoiceFilter = useStore((s) => s.setInvoiceFilter);
+
+  const handleShelfClick = (card: ShelfCardData) => {
+    if (card.invoiceFilter) {
+      setInvoiceFilter(card.invoiceFilter);
+    }
+    navigate(card.to);
+  };
 
   const shelfBays = useMemo<ShelfBay[]>(() => {
     const customerMap = new Map(customers.map((c) => [c.id, c]));
@@ -154,6 +166,8 @@ export const CorridorAisle: React.FC<CorridorAisleProps> = ({ activeStation }) =
             : 'Create your first invoice inside',
           accent: spotlightStatus === 'overdue' ? 'danger' : 'primary',
           icon: <FileText className="w-4 h-4" />,
+          to: '/invoices',
+          invoiceFilter: 'unpaid',
         },
         right: {
           tag: 'Total Receivable',
@@ -162,6 +176,8 @@ export const CorridorAisle: React.FC<CorridorAisleProps> = ({ activeStation }) =
           sub: `${unpaidCount} open invoice${unpaidCount === 1 ? '' : 's'} • ${dueTodayCount} due today`,
           accent: 'info',
           icon: <IndianRupee className="w-4 h-4" />,
+          to: '/invoices',
+          invoiceFilter: 'unpaid',
         },
       },
       {
@@ -173,6 +189,7 @@ export const CorridorAisle: React.FC<CorridorAisleProps> = ({ activeStation }) =
           sub: `${doneTodayIds.length} cleared in Today's Queue`,
           accent: 'info',
           icon: <MessageSquare className="w-4 h-4" />,
+          to: '/today',
         },
         right: {
           tag: 'Promise Tracker',
@@ -184,6 +201,8 @@ export const CorridorAisle: React.FC<CorridorAisleProps> = ({ activeStation }) =
               : 'No pending payment promises',
           accent: 'attention',
           icon: <Clock className="w-4 h-4" />,
+          to: '/invoices',
+          invoiceFilter: 'missed',
         },
       },
       {
@@ -195,6 +214,7 @@ export const CorridorAisle: React.FC<CorridorAisleProps> = ({ activeStation }) =
           sub: `${paidCount} of ${invoices.length} invoice${invoices.length === 1 ? '' : 's'} settled`,
           accent: 'primary',
           icon: <TrendingUp className="w-4 h-4" />,
+          to: '/reports',
         },
         right: {
           tag: 'Overdue Radar',
@@ -208,6 +228,8 @@ export const CorridorAisle: React.FC<CorridorAisleProps> = ({ activeStation }) =
               : 'Zero overdue invoices right now',
           accent: overdueCount > 0 ? 'danger' : 'info',
           icon: <ShieldCheck className="w-4 h-4" />,
+          to: '/invoices',
+          invoiceFilter: 'overdue',
         },
       },
       {
@@ -219,6 +241,7 @@ export const CorridorAisle: React.FC<CorridorAisleProps> = ({ activeStation }) =
           sub: `${settings.paymentTermsDays}-day default payment terms`,
           accent: 'info',
           icon: <CheckCircle2 className="w-4 h-4" />,
+          to: '/settings',
         },
         right: {
           tag: 'Daily Flow',
@@ -227,6 +250,7 @@ export const CorridorAisle: React.FC<CorridorAisleProps> = ({ activeStation }) =
           sub: 'Step into Today to act in 2 mins',
           accent: 'attention',
           icon: <Sparkles className="w-4 h-4" />,
+          to: '/today',
         },
       },
     ];
@@ -292,70 +316,87 @@ export const CorridorAisle: React.FC<CorridorAisleProps> = ({ activeStation }) =
         {/* Depth-Staged Liquid Glass Shelf Bays */}
         {shelfBays.map((bay, idx) => {
           const stationIndex = idx + 1;
-          const isFocused = activeStation === stationIndex;
+          const dist = Math.abs(activeStation - stationIndex);
+          const isPassed = activeStation > stationIndex;
+          const isFocused = dist === 0;
+          const isClickable = activeStation > 0 && !isPassed && dist <= 1;
           const leftStyle = ACCENT_STYLES[bay.left.accent];
           const rightStyle = ACCENT_STYLES[bay.right.accent];
+
+          const depthClass = isPassed
+            ? 'opacity-0 scale-105 pointer-events-none'
+            : isFocused
+            ? 'opacity-100 scale-100'
+            : dist === 1
+            ? 'opacity-75 scale-95'
+            : 'opacity-35 scale-90';
 
           return (
             <div
               key={bay.z}
-              className="absolute inset-0 flex items-center justify-center"
+              className="absolute inset-0 flex items-center justify-center pointer-events-none"
               style={{
                 transformStyle: 'preserve-3d',
                 transform: `translateZ(${bay.z}px)`,
               }}
             >
               {/* Left Aisle Shelf */}
-              <div
+              <button
+                type="button"
+                onClick={() => handleShelfClick(bay.left)}
+                tabIndex={isClickable ? 0 : -1}
                 style={{
-                  transform: 'translateX(clamp(-430px, -31vw, -230px)) translateY(6px) rotateY(22deg)',
+                  transform: 'translateX(clamp(-430px, -27vw, -92px)) translateY(6px) rotateY(22deg)',
                   boxShadow: isFocused
                     ? `0 20px 50px -12px ${leftStyle.glow}`
                     : `0 12px 32px -12px ${leftStyle.glow}`,
                 }}
-                className={`w-[220px] sm:w-[260px] rounded-2xl bg-surface/80 backdrop-blur-xl border ${leftStyle.border} p-4 sm:p-5 transition-opacity duration-500 ${
-                  isFocused ? 'opacity-100' : 'opacity-80'
+                className={`text-left w-[158px] sm:w-[260px] rounded-2xl bg-surface/80 backdrop-blur-xl border ${leftStyle.border} p-3 sm:p-5 transition-all duration-500 ${depthClass} ${
+                  isClickable ? 'pointer-events-auto cursor-pointer hover:border-primary/70' : 'pointer-events-none'
                 }`}
               >
-                <div className="flex items-center justify-between gap-2 mb-3">
-                  <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider ${leftStyle.badge}`}>
+                <div className="flex items-center justify-between gap-2 mb-2 sm:mb-3">
+                  <span className={`inline-flex items-center gap-1 sm:gap-1.5 px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-full text-[9px] sm:text-[10px] font-bold uppercase tracking-wider ${leftStyle.badge}`}>
                     {bay.left.icon}
-                    {bay.left.tag}
+                    <span className="truncate">{bay.left.tag}</span>
                   </span>
-                  <span className={`w-2 h-2 rounded-full ${leftStyle.bar}`} />
+                  <span className={`w-2 h-2 rounded-full flex-shrink-0 ${leftStyle.bar}`} />
                 </div>
-                <p className="text-xs font-medium text-text-secondary truncate">{bay.left.title}</p>
-                <p className="text-xl sm:text-2xl font-bold text-text-primary tracking-tight mt-1">
+                <p className="text-[11px] sm:text-xs font-medium text-text-secondary truncate">{bay.left.title}</p>
+                <p className="text-base sm:text-2xl font-bold text-text-primary tracking-tight mt-0.5 sm:mt-1 truncate">
                   {bay.left.metric}
                 </p>
-                <p className="text-[11px] text-text-secondary/80 mt-1.5">{bay.left.sub}</p>
-              </div>
+                <p className="text-[10px] sm:text-[11px] text-text-secondary/80 mt-1 sm:mt-1.5 line-clamp-2">{bay.left.sub}</p>
+              </button>
 
               {/* Right Aisle Shelf */}
-              <div
+              <button
+                type="button"
+                onClick={() => handleShelfClick(bay.right)}
+                tabIndex={isClickable ? 0 : -1}
                 style={{
-                  transform: 'translateX(clamp(230px, 31vw, 430px)) translateY(-8px) rotateY(-22deg)',
+                  transform: 'translateX(clamp(92px, 27vw, 430px)) translateY(-8px) rotateY(-22deg)',
                   boxShadow: isFocused
                     ? `0 20px 50px -12px ${rightStyle.glow}`
                     : `0 12px 32px -12px ${rightStyle.glow}`,
                 }}
-                className={`w-[220px] sm:w-[260px] rounded-2xl bg-surface/80 backdrop-blur-xl border ${rightStyle.border} p-4 sm:p-5 transition-opacity duration-500 ${
-                  isFocused ? 'opacity-100' : 'opacity-80'
+                className={`text-left w-[158px] sm:w-[260px] rounded-2xl bg-surface/80 backdrop-blur-xl border ${rightStyle.border} p-3 sm:p-5 transition-all duration-500 ${depthClass} ${
+                  isClickable ? 'pointer-events-auto cursor-pointer hover:border-primary/70' : 'pointer-events-none'
                 }`}
               >
-                <div className="flex items-center justify-between gap-2 mb-3">
-                  <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider ${rightStyle.badge}`}>
+                <div className="flex items-center justify-between gap-2 mb-2 sm:mb-3">
+                  <span className={`inline-flex items-center gap-1 sm:gap-1.5 px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-full text-[9px] sm:text-[10px] font-bold uppercase tracking-wider ${rightStyle.badge}`}>
                     {bay.right.icon}
-                    {bay.right.tag}
+                    <span className="truncate">{bay.right.tag}</span>
                   </span>
-                  <span className={`w-2 h-2 rounded-full ${rightStyle.bar}`} />
+                  <span className={`w-2 h-2 rounded-full flex-shrink-0 ${rightStyle.bar}`} />
                 </div>
-                <p className="text-xs font-medium text-text-secondary truncate">{bay.right.title}</p>
-                <p className="text-xl sm:text-2xl font-bold text-text-primary tracking-tight mt-1">
+                <p className="text-[11px] sm:text-xs font-medium text-text-secondary truncate">{bay.right.title}</p>
+                <p className="text-base sm:text-2xl font-bold text-text-primary tracking-tight mt-0.5 sm:mt-1 truncate">
                   {bay.right.metric}
                 </p>
-                <p className="text-[11px] text-text-secondary/80 mt-1.5">{bay.right.sub}</p>
-              </div>
+                <p className="text-[10px] sm:text-[11px] text-text-secondary/80 mt-1 sm:mt-1.5 line-clamp-2">{bay.right.sub}</p>
+              </button>
             </div>
           );
         })}
