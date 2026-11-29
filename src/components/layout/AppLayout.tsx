@@ -59,18 +59,18 @@ export const AppLayout: React.FC = () => {
     <div className="relative min-h-screen bg-background flex flex-col selection:bg-primary-soft selection:text-primary">
       {/* Iridescent Prism Glassmorphism Backdrop Mesh */}
       <div aria-hidden="true" className="fixed inset-0 pointer-events-none z-0 overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-br from-primary/[0.06] via-info/[0.04] to-attention/[0.05] dark:from-[#04050A] dark:via-[#070B18] dark:to-[#090B10]" />
+        <div className="absolute inset-0 bg-gradient-to-br from-primary/[0.06] via-info/[0.04] to-attention/[0.05] dark:from-primary/[0.12] dark:via-info/[0.08] dark:to-attention/[0.07]" />
         <div
-          className="absolute -top-32 -right-20 w-[38rem] h-[36rem] rounded-full blur-[110px] opacity-25 dark:opacity-55 animate-aurora-b"
-          style={{ background: 'radial-gradient(circle, rgba(14, 165, 233, 0.75) 0%, transparent 72%)' }}
+          className="absolute -top-36 -left-24 w-[34rem] h-[34rem] rounded-full blur-3xl opacity-28 dark:opacity-35 animate-aurora-a"
+          style={{ background: 'radial-gradient(circle, #2563EB 0%, transparent 70%)' }}
         />
         <div
-          className="absolute top-1/3 -right-24 w-[36rem] h-[36rem] rounded-full blur-[120px] opacity-20 dark:opacity-45 animate-aurora-a"
-          style={{ background: 'radial-gradient(circle, rgba(99, 102, 241, 0.7) 0%, transparent 72%)' }}
+          className="absolute top-1/4 -right-28 w-[36rem] h-[36rem] rounded-full blur-3xl opacity-25 dark:opacity-30 animate-aurora-b"
+          style={{ background: 'radial-gradient(circle, #2DD4BF 0%, transparent 70%)' }}
         />
         <div
-          className="absolute -bottom-32 right-8 w-[34rem] h-[30rem] rounded-full blur-[110px] opacity-18 dark:opacity-45 animate-aurora-b"
-          style={{ background: 'radial-gradient(circle, rgba(225, 29, 72, 0.55) 0%, rgba(251, 146, 60, 0.35) 45%, transparent 72%)' }}
+          className="absolute -bottom-32 left-1/3 w-[30rem] h-[30rem] rounded-full blur-3xl opacity-20 dark:opacity-25 animate-aurora-a"
+          style={{ background: 'radial-gradient(circle, #F59E0B 0%, transparent 70%)' }}
         />
       </div>
 
