@@ -225,6 +225,11 @@ export const HomePage: React.FC = () => {
     const p = physicsRef.current;
     if (p.mode !== 'dragging') return;
     e.stopPropagation();
+    try {
+      (e.currentTarget as HTMLElement).releasePointerCapture(e.pointerId);
+    } catch {
+      // Ignore if pointer capture was already released
+    }
 
     const distFromHome = Math.hypot(p.x, p.y);
 
@@ -744,7 +749,7 @@ export const HomePage: React.FC = () => {
 
       {/* Simple, Centered Interactive 3D Liquid Glass Hero Card (visible at Entrance station 0) */}
       <main
-        className={`relative z-20 flex-1 flex items-center justify-center px-4 pb-16 transition-all duration-500 ${
+        className={`relative z-30 flex-1 flex items-center justify-center px-4 pb-16 transition-all duration-500 ${
           activeStation === 0
             ? 'opacity-100 scale-100'
             : 'opacity-0 scale-95 pointer-events-none'
@@ -869,8 +874,8 @@ export const HomePage: React.FC = () => {
       </main>
 
       {/* Corridor Walk Progress Dots & Quick Actions */}
-      <footer className="relative z-20 flex flex-col items-center gap-2.5 pb-5 px-4">
-        <div className="flex items-center gap-2 px-3.5 py-2 rounded-full bg-surface/80 backdrop-blur-xl border border-border shadow-xs">
+      <footer className="relative z-20 flex flex-col items-center gap-2.5 pb-5 px-4 pointer-events-none">
+        <div className="pointer-events-auto flex items-center gap-2 px-3.5 py-2 rounded-full bg-surface/80 backdrop-blur-xl border border-border shadow-xs">
           {['Entrance', 'Invoicing', 'WhatsApp', 'Cashflow', 'Ready'].map((label, idx) => {
             const isActive = activeStation === idx;
             return (
