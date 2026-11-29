@@ -57,12 +57,12 @@ export const SummaryStrip: React.FC = () => {
         type="button"
         onClick={() => handleCardClick('unpaid')}
         style={{ animationDelay: '0ms' }}
-        className="motion-shimmer-card text-left bg-surface border border-border rounded-card p-4 hover:border-primary/60 hover:-translate-y-1 hover:shadow-card-hover transition-all duration-300 shadow-card group tap-target focus-ring flex flex-col justify-between animate-glide-in"
+        className="motion-shimmer-card text-left bg-gradient-to-br from-surface via-surface to-primary/[0.08] dark:to-primary/[0.15] border border-border rounded-card p-4 hover:border-primary/60 hover:-translate-y-1 hover:shadow-card-hover transition-all duration-300 shadow-card group tap-target focus-ring flex flex-col justify-between animate-glide-in"
       >
         <div>
           <div className="flex items-center justify-between text-xs text-text-secondary mb-1.5">
             <span className="font-semibold text-text-primary">{t.totalToCollect}</span>
-            <div className="w-8 h-8 rounded-btn bg-primary-soft flex items-center justify-center motion-icon-float">
+            <div className="w-8 h-8 rounded-btn bg-gradient-to-br from-primary/20 to-info/15 flex items-center justify-center motion-icon-float">
               <Wallet className="w-4 h-4 text-primary" />
             </div>
           </div>
@@ -82,12 +82,12 @@ export const SummaryStrip: React.FC = () => {
         type="button"
         onClick={() => handleCardClick('overdue')}
         style={{ animationDelay: '60ms' }}
-        className="motion-shimmer-card text-left bg-surface border border-border rounded-card p-4 hover:border-danger/60 hover:-translate-y-1 hover:shadow-card-hover transition-all duration-300 shadow-card group tap-target focus-ring flex flex-col justify-between animate-glide-in"
+        className="motion-shimmer-card text-left bg-gradient-to-br from-surface via-surface to-danger/[0.08] dark:to-danger/[0.15] border border-border rounded-card p-4 hover:border-danger/60 hover:-translate-y-1 hover:shadow-card-hover transition-all duration-300 shadow-card group tap-target focus-ring flex flex-col justify-between animate-glide-in"
       >
         <div>
           <div className="flex items-center justify-between text-xs text-danger-text mb-1.5">
             <span className="font-semibold">{t.urgentOverdue}</span>
-            <div className="w-8 h-8 rounded-btn bg-danger-soft flex items-center justify-center motion-icon-float">
+            <div className="w-8 h-8 rounded-btn bg-gradient-to-br from-danger/20 to-attention/15 flex items-center justify-center motion-icon-float">
               <AlertCircle className="w-4 h-4 text-danger-text" />
             </div>
           </div>
@@ -107,12 +107,12 @@ export const SummaryStrip: React.FC = () => {
         type="button"
         onClick={() => handleCardClick('due_this_week')}
         style={{ animationDelay: '120ms' }}
-        className="motion-shimmer-card text-left bg-surface border border-border rounded-card p-4 hover:border-info/60 hover:-translate-y-1 hover:shadow-card-hover transition-all duration-300 shadow-card group tap-target focus-ring flex flex-col justify-between animate-glide-in"
+        className="motion-shimmer-card text-left bg-gradient-to-br from-surface via-surface to-info/[0.09] dark:to-info/[0.15] border border-border rounded-card p-4 hover:border-info/60 hover:-translate-y-1 hover:shadow-card-hover transition-all duration-300 shadow-card group tap-target focus-ring flex flex-col justify-between animate-glide-in"
       >
         <div>
           <div className="flex items-center justify-between text-xs text-text-secondary mb-1.5">
             <span className="font-semibold text-text-primary">{t.dueThisWeek}</span>
-            <div className="w-8 h-8 rounded-btn bg-info-soft flex items-center justify-center motion-icon-float">
+            <div className="w-8 h-8 rounded-btn bg-gradient-to-br from-info/25 to-primary/15 flex items-center justify-center motion-icon-float">
               <CalendarDays className="w-4 h-4 text-info-text" />
             </div>
           </div>
@@ -132,12 +132,12 @@ export const SummaryStrip: React.FC = () => {
         type="button"
         onClick={() => handleCardClick('missed')}
         style={{ animationDelay: '180ms' }}
-        className="motion-shimmer-card text-left bg-surface border border-border rounded-card p-4 hover:border-attention/60 hover:-translate-y-1 hover:shadow-card-hover transition-all duration-300 shadow-card group tap-target focus-ring flex flex-col justify-between animate-glide-in"
+        className="motion-shimmer-card text-left bg-gradient-to-br from-surface via-surface to-attention/[0.09] dark:to-attention/[0.15] border border-border rounded-card p-4 hover:border-attention/60 hover:-translate-y-1 hover:shadow-card-hover transition-all duration-300 shadow-card group tap-target focus-ring flex flex-col justify-between animate-glide-in"
       >
         <div>
           <div className="flex items-center justify-between text-xs text-text-secondary mb-1.5">
             <span className="font-semibold text-text-primary">{t.promisesToday}</span>
-            <div className="w-8 h-8 rounded-btn bg-attention-soft flex items-center justify-center motion-icon-float">
+            <div className="w-8 h-8 rounded-btn bg-gradient-to-br from-attention/25 to-danger/15 flex items-center justify-center motion-icon-float">
               <CalendarClock className="w-4 h-4 text-attention-text" />
             </div>
           </div>
